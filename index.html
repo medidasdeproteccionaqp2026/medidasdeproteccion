@@ -50,7 +50,7 @@ table.xt{font-size:11.5px;width:max-content;min-width:100%;border-collapse:separ
 .hs{display:flex;gap:6px;margin-bottom:8px}.hs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .hide{display:none!important}.toast{position:fixed;inset:auto 16px 16px auto;margin:0;border:0;background:#222;color:#fff;padding:10px 14px;border-radius:8px;max-width:min(420px,90vw)}
 .ban{background:#fff3cd;border:1px solid #e0c36a;padding:8px 12px;border-radius:8px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.leaflet-container.placing{cursor:crosshair!important}
+.leaflet-container.placing{cursor:crosshair!important}.leaflet-container.placing .leaflet-interactive{pointer-events:none}
 .num{background:#1a5fd0;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px #0006}
 .inc{font-size:12.5px;color:var(--mute);display:flex;gap:5px;align-items:center;margin-top:4px;cursor:pointer}
 .help{display:block;color:var(--mute);font-size:12.5px;margin:4px 0 8px}
@@ -152,7 +152,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIN_TOKEN = new Set(['login']);
 // URL de la implementación (Apps Script → Implementar → Aplicación web). Si creas un proyecto nuevo, cámbiala aquí.
-const API_URL = 'https://script.google.com/macros/s/AKfycbw0q037921AyaewjOfPIRKqEcSqQs0fgI1VRlIjk-G3nfI43ZMvHC7GbEBSKzcJIl9Zxg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQEg-A6PCldaHhQOgaEcbkaB0tsuNbDBI8xs-N9KrkZcoHcMbONmvmKYAfO9c1MOLf/exec';
   
 async function api(fn, args) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
@@ -526,6 +526,7 @@ const urgent = () => D.filter(r => r.dias != null && r.dias <= CFG.dias).sort((a
 const hl = (t, q) => { t = esc(t); if (!q) return t; const e = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return t.replace(new RegExp(e, 'gi'), m => '<mark>' + m + '</mark>'); };
 
 document.querySelectorAll('nav button[data-t]').forEach(b => b.onclick = () => {
+  if (b.dataset.t !== 'mapa' && placingNew) cancelar();   // si dejan el mapa a medio marcar, un clic posterior no debe fijar nada
   tab = b.dataset.t; document.querySelectorAll('nav button[data-t]').forEach(x => x.classList.toggle('on', x === b));
   ['inicio', 'exp', 'mapa', 'admin'].forEach(t => $('t-' + t).classList.toggle('hide', t !== tab)); render(); if (tab === 'admin') renderAdmin();
 });
@@ -769,8 +770,8 @@ function elegirDireccion(r, ops) {   // varias direcciones posibles: la persona 
    Devuelve { lat, lng, radio, exacto, desde } o null. Solo se recuerdan los aciertos. */
 async function geoAprox(r) {
   const k = gcKey(r);
+  if (r.lat) return { lat: r.lat, lng: r.lng, radio: 0, exacto: true, desde: '' };   // la ubicación fijada manda (antes que lo ya buscado por dirección)
   if (gc[k]) return gc[k];
-  if (r.lat) return { lat: r.lat, lng: r.lng, radio: 0, exacto: true, desde: '' };
   const ops = direccionesDe(r);
   if (!ops.length) return null;   // ninguna de sus filas tiene dirección
   let o = dirElegida[r.key] || (ops.length === 1 ? ops[0] : await elegirDireccion(r, ops));
@@ -814,9 +815,10 @@ function initMap() {
   map.on('click', e => {
     if (placingNew) {   // la ubicación solo se cambia desde "Nuevo registro" o "Editar datos"
       draft.lat = e.latlng.lat.toFixed(6); draft.lng = e.latlng.lng.toFixed(6); cancelar();
-      document.querySelector('[data-t=exp]').click(); abrirForm(); return;
+      if (tabMarcar !== 'mapa') document.querySelector('[data-t=' + tabMarcar + ']').click();
+      abrirForm(); toast('Ubicación marcada. Pulsa «' + (editKey ? 'Guardar cambios' : 'Guardar en el Excel') + '» para guardarla.'); return;
     }
-    if (placingOrigen) { placingOrigen = false; setOrigen(e.latlng.lat, e.latlng.lng); }
+    if (placingOrigen) { placingOrigen = false; map.getContainer().classList.remove('placing'); setOrigen(e.latlng.lat, e.latlng.lng); }
   });
   window.addEventListener('resize', () => map.invalidateSize());
 }
@@ -1084,9 +1086,10 @@ function leerForm() {
 }
 const SOLO_VER = 'Este Excel está compartido con el aplicativo solo para ver: se pueden registrar visitas y fijar la ubicación, pero no crear ni editar registros. El administrador debe compartirlo con la cuenta del aplicativo como «Editor».';
 const soloVer = () => { if (CUR && CUR.soloLectura) { toast(SOLO_VER); return true; } return false; };
-function nuevo() { if (soloVer()) return; editKey = null; draft = {}; abrirForm(); }
+function nuevo() { if (soloVer()) return; cancelar(); editKey = null; draft = {}; abrirForm(); }
 function editar(key) {
   const r = D.find(x => x.key === key); if (!r) return;
+  cancelar();
   editKey = key;
   draft = { victima: r.victima, edad: r.edad, sexo: r.sexo, celular: r.celular, dni: r.dni, direccion: r.direccion, expediente: r.expediente, fReg: r.fReg, fRes: r.fRes,
     violencia: r.violencia, agresor: r.agresor, riesgo: r.riesgo, mes: r.mes, mesOrig: r.mes, vigencia: r.vigencia, bp: !!r.bp, lat: r.lat || '', lng: r.lng || '' };
@@ -1122,11 +1125,14 @@ async function buscarNuevo() {
   if (!g) return toast('No se encontró la dirección: usa "Marcar en el mapa"');
   $('n_lat').value = g.lat.toFixed(6); $('n_lng').value = g.lng.toFixed(6); toast('Ubicación aproximada: puedes afinarla en el mapa');
 }
+function cancelarMarcar() { cancelar(); if (tabMarcar !== 'mapa') document.querySelector('[data-t=' + tabMarcar + ']').click(); abrirForm(); }
+let tabMarcar = 'exp';   // pestaña desde la que se abrió el formulario: se vuelve a ella después de marcar
 function ubicarNuevo() {
-  leerForm(); $('dlg').close();
+  leerForm(); $('dlg').close(); tabMarcar = tab === 'admin' ? 'exp' : tab;
   document.querySelector('[data-t=mapa]').click();
   placing = null; placingNew = true; $('ban').classList.remove('hide');
-  $('ban').innerHTML = '<span>Haz clic sobre la casa de <b>' + esc(draft.victima || 'la persona') + '</b></span><input id="gq" style="flex:1;min-width:150px" placeholder="Buscar calle o zona"><button class="s" onclick="geo($(\'gq\').value)">Buscar</button><button class="s" onclick="cancelar();abrirForm()">Cancelar</button>';
+  $('ban').innerHTML = '<span>Haz clic sobre la casa de <b>' + esc(draft.victima || 'la persona') + '</b></span><input id="gq" style="flex:1;min-width:150px" placeholder="Buscar calle o zona"><button class="s" onclick="geo($(\'gq\').value)">Buscar</button><button class="s" onclick="cancelarMarcar()">Cancelar</button>';
+  map.closePopup();   // un globo abierto taparía la casa y el clic sobre él no marcaría nada
   $('gq').value = limpiaDir(draft.direccion || ''); map.getContainer().classList.add('placing');
   if (draft.lat) map.flyTo([+draft.lat, +draft.lng], 18); else geo($('gq').value);
 }
@@ -1146,7 +1152,7 @@ function setOrigen(lat, lng, tipo) {
   origen = { lat, lng }; $('orgSel').value = tipo || 'punto';
   renderMapa(); map.flyTo([lat, lng], 15);
 }
-function pedirOrigen() { placingOrigen = true; $('orgSel').value = 'base'; origen = null; toast('No se pudo usar el GPS: haz clic en el mapa donde estás'); }
+function pedirOrigen() { placingOrigen = true; if (map) { map.closePopup(); map.getContainer().classList.add('placing'); } $('orgSel').value = 'base'; origen = null; toast('No se pudo usar el GPS: haz clic en el mapa donde estás'); }
 const gps = () => new Promise((ok, ko) => {
   if (!navigator.geolocation) return ko(new Error('sin gps'));
   navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), ko, { enableHighAccuracy: true, timeout: 10000 });
