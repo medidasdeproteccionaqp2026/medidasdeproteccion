@@ -343,7 +343,7 @@ function renderAdmin() {
   document.querySelectorAll('#admtabs button').forEach(b => { b.className = b.dataset.a === admTab ? 'p' : 's'; });
   ({ mon: admMon, cua: admCua, usr: admUsr, aud: admAud })[admTab]();
 }
-const ACC = { REGISTRAR_VISITA: 'Visita registrada', ANULAR_VISITA: 'Visita anulada', QUITAR_CUADRO: 'Cuadro quitado', ESTADO: 'Cambio de estado', UBICACION: 'Ubicación', NUEVO_REGISTRO: 'Nuevo registro', AGREGAR_EXCEL: 'Excel agregado', EDITAR: 'Edición de datos', EXPORTAR_WORD: 'Exportación a Word', CREAR_USUARIO: 'Usuario creado', EDITAR_USUARIO: 'Usuario editado', RESET_PASSWORD: 'Clave restablecida',
+const ACC = { RECUPERAR_ADMIN: 'Acceso de administrador recuperado', REGISTRAR_VISITA: 'Visita registrada', ANULAR_VISITA: 'Visita anulada', QUITAR_CUADRO: 'Cuadro quitado', ESTADO: 'Cambio de estado', UBICACION: 'Ubicación', NUEVO_REGISTRO: 'Nuevo registro', AGREGAR_EXCEL: 'Excel agregado', EDITAR: 'Edición de datos', EXPORTAR_WORD: 'Exportación a Word', CREAR_USUARIO: 'Usuario creado', EDITAR_USUARIO: 'Usuario editado', RESET_PASSWORD: 'Clave restablecida',
              CAMBIO_PASSWORD: 'Cambio de clave', EDITAR_CUADRO: 'Cuadro editado', ELEGIR_CUADRO: 'Cuadro elegido', SINCRONIZAR: 'Sincronización', ELIMINAR_USUARIO: 'Usuario eliminado'};
 const EVT = { LOGIN_OK: 'Ingresó', LOGOUT: 'Salió', LOGIN_FALLIDO: 'Intento fallido', LOGIN_BLOQUEADO: 'Cuenta bloqueada', ELIMINAR_USUARIO_FALLIDO: 'Clave incorrecta al eliminar'};
 async function admMon() {
