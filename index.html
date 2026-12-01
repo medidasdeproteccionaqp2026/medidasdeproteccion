@@ -152,7 +152,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIN_TOKEN = new Set(['login']);
 // URL de la implementación (Apps Script → Implementar → Aplicación web). Si creas un proyecto nuevo, cámbiala aquí.
-const API_URL = 'https://script.google.com/macros/s/AKfycbwQEg-A6PCldaHhQOgaEcbkaB0tsuNbDBI8xs-N9KrkZcoHcMbONmvmKYAfO9c1MOLf/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbw0q037921AyaewjOfPIRKqEcSqQs0fgI1VRlIjk-G3nfI43ZMvHC7GbEBSKzcJIl9Zxg/exec';
   
 async function api(fn, args) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
