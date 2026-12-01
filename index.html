@@ -152,7 +152,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SIN_TOKEN = new Set(['login']);
 // URL de la implementación (Apps Script → Implementar → Aplicación web). Si creas un proyecto nuevo, cámbiala aquí.
-const API_URL = 'https://script.google.com/macros/s/AKfycbw0q037921AyaewjOfPIRKqEcSqQs0fgI1VRlIjk-G3nfI43ZMvHC7GbEBSKzcJIl9Zxg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQEg-A6PCldaHhQOgaEcbkaB0tsuNbDBI8xs-N9KrkZcoHcMbONmvmKYAfO9c1MOLf/exec';
   
 async function api(fn, args) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
@@ -162,7 +162,7 @@ async function api(fn, args) {
 }
 
 let busyN = 0;
-const MSG = { login: 'Verificando tus datos…', inicio: 'Cargando…', elegirCuadro: 'Abriendo el cuadro…', getData: 'Cargando los datos del cuadro…',
+const MSG = { adminAgregarExcel: 'Revisando el Excel (puede tardar si es grande)…', login: 'Verificando tus datos…', inicio: 'Cargando…', elegirCuadro: 'Abriendo el cuadro…', getData: 'Cargando los datos del cuadro…',
   cambiarPassword: 'Guardando la contraseña…', saveVisit: 'Guardando la visita…', deleteVisit: 'Anulando la visita…', setEstado: 'Guardando el estado…', addRow: 'Guardando el registro en el Excel…',
   updateRow: 'Guardando los cambios en el Excel…', exportDefaults: 'Preparando el documento…', generarDocumentos: 'Generando los documentos Word…', adminSincronizar: 'Revisando los Excel de la carpeta Data…',
   adminEditarCuadro: 'Guardando…', adminGuardarUsuario: 'Guardando el usuario…', adminResetPassword: 'Restableciendo la clave…', adminResumen: 'Cargando el monitoreo…', adminAuditoria: 'Buscando en el historial…',
@@ -343,7 +343,7 @@ function renderAdmin() {
   document.querySelectorAll('#admtabs button').forEach(b => { b.className = b.dataset.a === admTab ? 'p' : 's'; });
   ({ mon: admMon, cua: admCua, usr: admUsr, aud: admAud })[admTab]();
 }
-const ACC = { REGISTRAR_VISITA: 'Visita registrada', ANULAR_VISITA: 'Visita anulada', ESTADO: 'Cambio de estado', UBICACION: 'Ubicación', NUEVO_REGISTRO: 'Nuevo registro', EDITAR: 'Edición de datos', EXPORTAR_WORD: 'Exportación a Word', CREAR_USUARIO: 'Usuario creado', EDITAR_USUARIO: 'Usuario editado', RESET_PASSWORD: 'Clave restablecida',
+const ACC = { REGISTRAR_VISITA: 'Visita registrada', ANULAR_VISITA: 'Visita anulada', ESTADO: 'Cambio de estado', UBICACION: 'Ubicación', NUEVO_REGISTRO: 'Nuevo registro', AGREGAR_EXCEL: 'Excel agregado', EDITAR: 'Edición de datos', EXPORTAR_WORD: 'Exportación a Word', CREAR_USUARIO: 'Usuario creado', EDITAR_USUARIO: 'Usuario editado', RESET_PASSWORD: 'Clave restablecida',
              CAMBIO_PASSWORD: 'Cambio de clave', EDITAR_CUADRO: 'Cuadro editado', ELEGIR_CUADRO: 'Cuadro elegido', SINCRONIZAR: 'Sincronización', ELIMINAR_USUARIO: 'Usuario eliminado'};
 const EVT = { LOGIN_OK: 'Ingresó', LOGOUT: 'Salió', LOGIN_FALLIDO: 'Intento fallido', LOGIN_BLOQUEADO: 'Cuenta bloqueada', ELIMINAR_USUARIO_FALLIDO: 'Clave incorrecta al eliminar'};
 async function admMon() {
@@ -373,14 +373,37 @@ async function admMon() {
 /* Cuadros = los .xlsx de la carpeta Data (se detectan solos; la app los lee directamente) */
 async function admCua() {
   $('adm').innerHTML = '<small>Cargando…</small>';
-  const cs = await call('adminCuadros').catch(() => null); if (!cs) return; CUA = cs;
+  const [cs, info] = await Promise.all([call('adminCuadros').catch(() => null), call('adminInfoExcel').catch(() => ({ correo: '' }))]); if (!cs) return; CUA = cs;
+  const correo = info.correo ? '<b>' + esc(info.correo) + '</b>' : 'la cuenta con la que se instaló el aplicativo';
   const a = (href, t) => href ? ' <a class="s" style="text-decoration:none;color:inherit;display:inline-block" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + '</a>' : '';
-  $('adm').innerHTML = '<div class="bar"><button class="p" onclick="sincronizar()">⟳ Sincronizar ahora</button></div>' +
-    '<span class="help">Cada <b>.xlsx</b> de la carpeta <b>Data</b> es un cuadro; los nuevos aparecen solos. La aplicación lee cada Excel directamente (valores y colores) y lo vuelve a leer solo cuando cambia. Lo que se guarda desde la aplicación se escribe en el .xlsx original sin cambiar su formato. Un cuadro desactivado deja de aparecer, pero sus visitas y datos se conservan.</span>' +
-    (cs.length ? '<table><tr><th>Nombre</th><th>Archivo</th><th>Expedientes</th><th>Última lectura</th><th>Estado</th><th></th></tr>' + cs.map(c => '<tr><td><b>' + esc(c.nombre) + '</b><br>' + (c.activo ? '<span class="b g">disponible</span>' : '<span class="b n">desactivado</span>') + '</td><td>' + esc(c.archivo) +
+  $('adm').innerHTML = '<details style="margin-bottom:12px;border:1px solid var(--line,#ccc);border-radius:8px;padding:8px 12px" ' + (cs.length && !AE_MSG ? '' : 'open') + '><summary><b>＋ Agregar Excel</b> <small style="color:var(--mute)">(un cuadro que está en otra cuenta o carpeta de Drive)</small></summary>' +
+    '<ol style="margin:8px 0 8px 18px;padding:0;line-height:1.55">' +
+    '<li>Abre el Excel en Google Drive con una cuenta que pueda <b>editarlo</b> (no hace falta la cuenta dueña).</li>' +
+    '<li>Pulsa <b>Compartir</b>, escribe el correo del aplicativo, ' + correo + ', elige <b>Editor</b> y pulsa Enviar. Con permiso «Lector» el cuadro se ve y se registran visitas, pero no se pueden crear ni editar registros.</li>' +
+    '<li><b>No</b> uses «Cualquier persona con el enlace»: el cuadro tiene datos de víctimas.</li>' +
+    '<li>Pulsa <b>Copiar enlace</b>, pégalo abajo y pulsa «Agregar».</li></ol>' +
+    '<span class="help">Tiene que ser un archivo <b>.xlsx</b> (en Drive se ve con la etiqueta XLSX); una «Hoja de cálculo de Google» no sirve. El Excel <b>se queda donde está</b>: no se copia ni se mueve, y el aplicativo lo lee y escribe en ese mismo archivo. Si «Compartir» no te deja agregar personas, el dueño desactivó esa opción y tiene que compartirlo él.</span>' +
+    '<div class="bar"><input id="ael" placeholder="Enlace del Excel (https://docs.google.com/… o https://drive.google.com/…)" style="flex:2;min-width:260px"><input id="aen" placeholder="Nombre para el cuadro (opcional)" style="flex:1;min-width:160px"><button class="p" id="aeb" onclick="agregarExcel()">Agregar</button></div>' +
+    '<div id="aem" role="status" style="font-size:13.5px;margin-top:4px;' + (AE_MSG && AE_MSG.ok ? 'color:var(--ok)' : 'color:var(--red)') + '">' + (AE_MSG ? esc(AE_MSG.t) : '') + '</div></details>' +
+    '<div class="bar"><button class="p" onclick="sincronizar()">⟳ Sincronizar ahora</button></div>' +
+    '<span class="help">Cada <b>.xlsx</b> de la carpeta <b>Data</b> es un cuadro y los nuevos aparecen solos; los de otras cuentas se agregan con «Agregar Excel». La aplicación lee cada Excel directamente (valores y colores) y lo vuelve a leer solo cuando cambia. Lo que se guarda desde la aplicación se escribe en el .xlsx original sin cambiar su formato. Un cuadro desactivado deja de aparecer, pero sus visitas y datos se conservan.</span>' +
+    (cs.length ? '<table><tr><th>Nombre</th><th>Archivo</th><th>Expedientes</th><th>Última lectura</th><th>Estado</th><th></th></tr>' + cs.map(c => '<tr><td><b>' + esc(c.nombre) + '</b><br>' + (c.activo ? '<span class="b g">disponible</span>' : '<span class="b n">desactivado</span>') + (c.enlace ? ' <span class="b n">por enlace</span>' : '') + (c.soloLectura ? ' <span class="b a">solo lectura</span>' : '') + '</td><td>' + esc(c.archivo) +
       '</td><td>' + c.expedientes + '</td><td>' + esc(c.sincronizado || '—') + '</td><td style="max-width:280px"><small>' + esc(c.estado) + '</small></td><td style="white-space:nowrap"><button class="s" onclick="formCuadro(\'' + esc(c.id) + '\')">Editar</button> <button class="s" onclick="sincronizar(\'' + esc(c.id) + '\')">Volver a leer</button>' +
       a(c.url, 'Excel') + '</td></tr>').join('') + '</table>'
-      : '<p>Aún no hay cuadros. Pon los .xlsx en la carpeta Data y pulsa «Sincronizar ahora».</p>');
+      : '<p>Aún no hay cuadros. Agrégalos con «Agregar Excel» o pon los .xlsx en la carpeta Data y pulsa «Sincronizar ahora».</p>');
+}
+let AE_MSG = null;   // resultado del último «Agregar Excel»: queda escrito en la sección (el aviso flotante dura poco)
+function agregarExcel() {
+  const enlace = $('ael').value.trim(), msg = (t, ok) => { $('aem').textContent = t; $('aem').style.color = ok ? 'var(--ok)' : 'var(--red)'; };
+  if (!enlace) { msg('Pega el enlace del Excel.'); return; }
+  $('aeb').disabled = true; msg('Revisando el Excel…', true);
+  call('adminAgregarExcel', { enlace: enlace, nombre: $('aen').value.trim() })
+    .then(r => {
+      const t = '✔ Cuadro «' + r.nombre + '» agregado: ' + r.expedientes + ' expedientes en ' + r.hojas + (r.hojas === 1 ? ' hoja' : ' hojas') + '. Ya aparece en la lista de cuadros' +
+        (r.soloLectura ? '. Está compartido solo para ver: compártelo como «Editor» para poder crear y editar registros.' : '.');
+      toast(t); AE_MSG = { t: t, ok: true }; admCua();
+    })
+    .catch(e => { $('aeb').disabled = false; msg(e && e.message ? limpiaMsg(e.message) : 'No se pudo agregar.'); });
 }
 async function sincronizar(id) {
   try {
@@ -637,7 +660,7 @@ function abrirExport(key) {
       '<label style="font-size:13px;color:var(--mute);display:block;margin-top:8px">Anexo adicional (opcional)' + I('an', '') + '</label>' +
       '<div class="bar" style="margin-top:12px"><button class="p" id="x_go" onclick="generarDocs()">Generar Word</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
     if (!$('dlg').open) $('dlg').showModal();
-  });
+  }).catch(() => {});
 }
 async function generarDocs() {
   const v = id => $('x_' + id).value.trim();
@@ -1035,8 +1058,10 @@ function leerForm() {
   draft.bp = $('n_bp').checked; draft.lat = $('n_lat').value.trim(); draft.lng = $('n_lng').value.trim();
   return draft;
 }
-function nuevo() { editKey = null; draft = {}; abrirForm(); }
+const soloVer = () => { if (CUR && CUR.soloLectura) { toast('Este Excel está compartido con el aplicativo solo para ver: se pueden registrar visitas, pero no crear ni editar registros. El administrador debe compartirlo con la cuenta del aplicativo como «Editor».'); return true; } return false; };
+function nuevo() { if (soloVer()) return; editKey = null; draft = {}; abrirForm(); }
 function editar(key) {
+  if (soloVer()) return;
   const r = D.find(x => x.key === key); if (!r) return;
   editKey = key;
   draft = { victima: r.victima, edad: r.edad, sexo: r.sexo, celular: r.celular, dni: r.dni, direccion: r.direccion, expediente: r.expediente, fReg: r.fReg, fRes: r.fRes,
@@ -1084,7 +1109,7 @@ function guardarForm() {
   if (CUR && CUR.externo && !confirm('Alguien guardó cambios directamente en el Excel hace poco (' + (CUR.guardado || '') + ').\n\nLa aplicación no sobrescribe lo que ya está guardado en Drive, pero si esa persona todavía está escribiendo una fila, podrían chocar.\n\n¿Guardar de todos modos?')) return;
   $('gn').disabled = true;
   const edit = !!editKey, p = edit ? call('updateRow', editKey, draft) : call('addRow', draft);
-  p.then(r => { toast(edit ? 'Cambios guardados' : 'Registro agregado: Nro ' + r.nro); draft = {}; editKey = null; $('dlg').close(); load(); })
+  p.then(r => { toast(edit ? (r && r.cambios === 0 ? 'No había cambios: el Excel no se modificó' : 'Cambios guardados') : 'Registro agregado: Nro ' + r.nro); draft = {}; editKey = null; $('dlg').close(); load(); })
    .catch(() => { $('gn').disabled = false; });
 }
 window.addEventListener('unhandledrejection', e => { e.preventDefault(); console.error('Error no controlado:', e.reason); });   // los errores del servidor ya se muestran con toast; los demás quedan en la consola (F12)
