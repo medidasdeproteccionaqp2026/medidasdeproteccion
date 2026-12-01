@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#1d2b24;--mute:#66736c;--line:#dfe5e0;--brand:#24523f;--red:#b3261e;--amb:#b26a00;--ok:#2e7d4f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 'Public Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+nav{width:200px;background:var(--brand);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+nav h1{font-size:15px;margin:0 6px 14px;line-height:1.25}nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:#d7e6dd}
+nav button.on{background:#fff;color:var(--brand);font-weight:700}nav button:focus-visible{outline:2px solid #fff}
+nav small{margin-top:auto;font-size:12px;color:#b9cfc3;word-break:break-all}
+nav small#cuaN{margin-top:2px;color:#b9cfc3;word-break:normal}
+nav select#cuaSel{margin:0 0 8px;width:100%;font-weight:600;color:var(--ink);cursor:pointer}
+main{flex:1;padding:22px;min-width:0}h2{margin:0 0 14px;font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}.kpi b{font-size:30px;display:block}.kpi span{color:var(--mute);font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #eef1ee;vertical-align:top}tr.c{cursor:pointer}tr.c:hover{background:#f0f6f2}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.b.r{background:var(--red)}.b.a{background:var(--amb)}.b.g{background:var(--ok)}.b.n{background:#777}
+mark{background:#ffe98a}input,select,textarea{font:inherit;padding:8px;border:1px solid #c9d2cc;border-radius:8px;background:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar input{flex:1;min-width:160px}
+.flt{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}.flt select{padding:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #c9d2cc;border-radius:99px;padding:3px 10px 3px 4px;font:inherit;font-size:13px;cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;border:1px solid #0003;display:inline-block}.chip.on{border:2px solid var(--brand);font-weight:700;background:#eef6f1}
+td.n0{color:var(--mute)}td a.nr{font-weight:600;color:var(--brand)}
+button.p{background:var(--brand);color:#fff;border:0;padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+button.s{background:#fff;border:1px solid #c9d2cc;padding:6px 10px;border-radius:8px;font:inherit;cursor:pointer}
+a.btn{display:inline-block;background:#fff;border:1px solid #c9d2cc;padding:6px 10px;border-radius:8px;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer}
+a.btn:hover{background:#f0f6f2}
+button.p:disabled{opacity:.5}
+.map{display:grid;grid-template-columns:330px 1fr;gap:12px;height:calc(100vh - 215px);min-height:420px}
+#side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.pan{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#boxLst{flex:1 1 55%}#boxRta{flex:1 1 45%}
+.psc{overflow:auto;min-height:0;flex:1}
+#boxRta:has(#rta:empty){display:none}
+#map{border-radius:10px;border:1px solid var(--line);min-height:380px}
+.it{padding:8px 0;border-bottom:1px solid #eef1ee;display:flex;gap:8px;align-items:flex-start}.it div{flex:1;min-width:0}.it small{color:var(--mute);display:block}
+dialog{border:0;border-radius:12px;max-width:720px;width:94vw;padding:20px}dialog::backdrop{background:#0006}
+.g2{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}.g2 dt{color:var(--mute)}.g2 dd{margin:0}
+.xw{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:8px}
+table.xt{font-size:11.5px;width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.xt th{position:sticky;top:0;z-index:2;background:#eef2ef;color:#33413a;border-bottom:1px solid #c9d2cc;border-right:1px solid #dfe5e0;padding:5px 6px;white-space:nowrap;text-transform:uppercase;font-size:10.5px}
+.xt td{border-bottom:1px solid #d5dbd7;border-right:1px solid #e6ebe7;padding:4px 6px;vertical-align:middle;max-width:230px;overflow-wrap:anywhere;white-space:pre-line}
+.xt td.vv{background:#fff;border-left:1px solid #c9d2cc;white-space:nowrap}
+.hs{display:flex;gap:6px;margin-bottom:8px}.hs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hide{display:none!important}.toast{position:fixed;inset:auto 16px 16px auto;margin:0;border:0;background:#222;color:#fff;padding:10px 14px;border-radius:8px;max-width:min(420px,90vw)}
+.ban{background:#fff3cd;border:1px solid #e0c36a;padding:8px 12px;border-radius:8px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.leaflet-container.placing{cursor:crosshair!important}
+.num{background:#1a5fd0;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px #0006}
+.inc{font-size:12.5px;color:var(--mute);display:flex;gap:5px;align-items:center;margin-top:4px;cursor:pointer}
+.help{display:block;color:var(--mute);font-size:12.5px;margin:4px 0 8px}
+.it .p{white-space:nowrap;padding:6px 10px;font-size:13px}.it a{color:var(--brand);text-decoration:none}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px;overflow:auto}
+.lbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.lbox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.lbox input{width:100%}
+.lerr{background:#fde8e6;color:var(--red);padding:8px 10px;border-radius:8px;margin:0;font-size:13.5px}
+.brow{display:grid;grid-template-columns:50px 1fr 190px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bar2{background:#e8eee9;border-radius:6px;height:12px}.bar2 i{display:block;height:100%;background:var(--brand);border-radius:6px}
+#adm h4{margin:18px 0 6px}
+@media(max-width:800px){body{flex-direction:column}nav{width:auto;flex-direction:row;flex-wrap:wrap;padding:8px}nav h1,nav small{display:none}nav select#cuaSel{width:auto;margin:0}
+.map{grid-template-columns:1fr;height:auto}#map{height:55vh}#side{max-height:none}.pan{flex:none}#boxLst .psc{max-height:28vh}#boxRta .psc{max-height:24vh}main{padding:12px}}
+.mtool{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mrow .grow{flex:1;min-width:200px}
+.mrow label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.mrow .sep{width:1px;align-self:stretch;background:var(--line)}
+#mres{max-height:180px;overflow:auto}#mres:empty{display:none}
+#busy{
+  border:0;background:transparent;padding:0;color:#fff;outline:0;
+  position:fixed;inset:0;margin:auto;
+  width:min(320px,90vw);max-width:none;height:fit-content;
+  overflow:visible;
+}
+#busy::backdrop{background:rgba(15,25,20,.55);backdrop-filter:blur(5px)}
+.bbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid rgba(255,255,255,.3);border-top-color:#fff;animation:giro .9s linear infinite}
+.bbox b{font-size:18px}.bbox small{font-size:13.5px;opacity:.9}
+@keyframes giro{to{transform:rotate(360deg)}}
+</style></head><body>
+<div id="login"><div class="lbox" id="lbox"></div></div>
+<nav><h1>Gestión de visitas<br>Comisaría de la Familia</h1>
+<button data-t="inicio" class="on">Inicio</button><button data-t="exp">Hoja de expedientes</button><button data-t="mapa">Mapa y visitas</button>
+<button data-t="admin" id="navAdmin" class="hide">Administración</button>
+<small id="user"></small><small id="cuaN"></small><select id="cuaSel" class="hide" title="Cambiar de cuadro" aria-label="Cambiar de cuadro"></select><button id="bpass">Cambiar contraseña</button><button id="bout">Cerrar sesión</button></nav>
+<main>
+<div id="offl" class="ban hide" role="alert"></div>
+<section id="t-inicio"><h2>Inicio</h2>
+<div class="box"><b>Resumen de todos los cuadros</b><small class="help" style="margin:2px 0 6px">Haz clic en un cuadro para abrirlo. Si dos cuadros cubren los mismos años, sus expedientes aparecen en ambos.</small><table id="resg"><tr><td><small>Cargando…</small></td></tr></table></div>
+<div class="box" style="margin-top:12px"><b>Medidas por tipo de riesgo</b><small class="help" style="margin:2px 0 6px">Todas las filas de cada cuadro (todas sus hojas, igual que la columna Expedientes). Haz clic en un número para ver esa lista en la Hoja de expedientes.</small><table id="resr"><tr><td><small>Cargando…</small></td></tr></table></div>
+<h3 id="iniCua" style="margin:18px 0 8px"></h3><div class="kpis" id="kpis"></div><div id="futAviso" class="ban hide" style="margin-top:8px"></div>
+<div class="box" id="infBox"><b>Informes al juzgado pendientes</b><small class="help" style="margin:2px 0 6px">Según la columna MES INFORME del cuadro abierto (una fecha del día 1 se toma como «ese mes»). Al enviar el informe, actualiza MES INFORME en el Excel con la fecha del siguiente.</small><div class="kpis" id="infK" style="margin:8px 0"></div><table id="infT"></table></div>
+<div class="box" style="margin-top:12px"><b>Alertas de visita: las más urgentes</b><table id="urg"></table></div></section>
+
+<section id="t-exp" class="hide"><h2>Hoja de expedientes</h2>
+<div class="bar"><input id="q" placeholder="Búsqueda general"><input id="qe" placeholder="N.º de expediente"><input id="qn" placeholder="Nombres y apellidos"><button class="p" onclick="nuevo()">+ Nuevo registro</button></div>
+<div class="bar" style="margin-top:-4px"><a id="abrirXlsx" class="btn hide" href="#" target="_blank" rel="noopener">📄 Abrir Excel original</a><small class="help" style="margin:0;align-self:center">Para agregar o corregir varias filas directamente en el Excel. La aplicación se actualiza sola cuando Drive guarda el archivo. <span id="exGuard"></span></small></div>
+<div id="extAviso" class="ban hide"></div>
+<div class="bar" style="margin-top:-4px;align-items:center"><label class="flt">Tipo de riesgo <select id="qr"><option value="">Todos</option></select></label>
+<label class="flt">Color de la columna <select id="qcc"></select></label><span id="qc" class="chips"></span></div>
+<div class="hs" id="hojas"></div><div class="box"><div id="cnt" style="color:var(--mute);margin-bottom:6px"></div><div class="xw"><table id="tab" class="xt"></table></div></div></section>
+
+<section id="t-mapa" class="hide"><h2>Mapa y visitas</h2>
+<div class="mtool">
+  <div class="mrow">
+    <input id="ms" class="grow" placeholder="Buscar una zona o dirección en el mapa">
+    <button class="s" id="msb">🔍 Buscar</button>
+    <button class="s" id="clr">🧹 Limpiar mapa</button>
+  </div>
+  <div class="mrow">
+    <label>Salir desde <select id="orgSel"><option value="base">La comisaría</option><option value="gps">Mi ubicación actual</option><option value="punto" hidden>Punto elegido en el mapa</option></select></label>
+    <label>Orden <select id="ord"><option value="cerca">Más cercana primero</option><option value="urg">Más urgente primero</option></select></label>
+    <label>Ir <select id="modo"><option value="car">🚗 En carro</option><option value="foot">🚶 A pie</option></select></label>
+    <span class="sep"></span>
+    <span id="selN" style="font-size:13px;color:var(--mute)">0 paradas marcadas</span>
+    <button class="p" id="go">▶ Iniciar ruta</button>
+  </div>
+  <div id="mres"></div>
+</div>
+<div id="ban" class="ban hide"></div>
+<div class="map">
+  <div id="side">
+    <div class="box pan" id="boxLst">
+      <b>Visitas pendientes <span id="lstN" style="font-weight:400;color:var(--mute)"></span></b>
+      <!-- <span class="help">El mapa solo muestra la comisaría; cada visita aparece al marcarla con <b>Incluir en la ruta</b> (también puedes incluir resultados del buscador). Elige <b>En carro</b> o <b>A pie</b> y pulsa <b>▶ Iniciar ruta</b>. Usa <b>✔ Registrar visita</b> cuando la visita ya se hizo.</span> -->
+      <div id="lst" class="psc"></div>
+    </div>
+    <div class="box pan" id="boxRta"><div id="rta" class="psc"></div></div>
+  </div>
+  <div id="map"></div>
+</div>
+</section>
+
+<section id="t-admin" class="hide"><h2>Administración</h2>
+<div class="bar" id="admtabs"><button class="p" data-a="mon">Monitoreo</button><button class="s" data-a="cua">Cuadros</button><button class="s" data-a="usr">Usuarios</button><button class="s" data-a="aud">Historial de cambios</button></div>
+<div id="adm" class="box"></div></section>
+</main>
+
+<dialog id="dlg"></dialog>
+<dialog id="busy"><div class="bbox"><div class="spin"></div><b id="busyT">Procesando…</b><small>Por favor espera un momento y no cierres ni recargues la página.</small></div></dialog>
+<div id="toast" class="toast" popover="manual"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+let COLS = {}, hojaSel = '', origen = null, placingOrigen = false, placingNew = false, draft = {}, D = [], CFG = {}, ver = 0, map, grp, rutaL, placing = null, tab = 'inicio', selSet = new Set();
+let CUR = null, soloAdm = false, listo = false;   // CUR = cuadro abierto; soloAdm = el administrador entró sin cuadro; listo = la app ya está cargada (activa la actualización automática)
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIN_TOKEN = new Set(['login']);
+// URL de la implementación (Apps Script → Implementar → Aplicación web). Si creas un proyecto nuevo, cámbiala aquí.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwQEg-A6PCldaHhQOgaEcbkaB0tsuNbDBI8xs-N9KrkZcoHcMbONmvmKYAfO9c1MOLf/exec';
+  
+async function api(fn, args) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+let busyN = 0;
+const MSG = { login: 'Verificando tus datos…', inicio: 'Cargando…', elegirCuadro: 'Abriendo el cuadro…', getData: 'Cargando los datos del cuadro…',
+  cambiarPassword: 'Guardando la contraseña…', saveVisit: 'Guardando la visita…', deleteVisit: 'Anulando la visita…', setEstado: 'Guardando el estado…', addRow: 'Guardando el registro en el Excel…',
+  updateRow: 'Guardando los cambios en el Excel…', exportDefaults: 'Preparando el documento…', generarDocumentos: 'Generando los documentos Word…', adminSincronizar: 'Revisando los Excel de la carpeta Data…',
+  adminEditarCuadro: 'Guardando…', adminGuardarUsuario: 'Guardando el usuario…', adminResetPassword: 'Restableciendo la clave…', adminResumen: 'Cargando el monitoreo…', adminAuditoria: 'Buscando en el historial…',
+  adminUsuarios: 'Cargando usuarios…', adminCuadros: 'Cargando cuadros…', logout: 'Cerrando sesión…', adminEliminarUsuario: 'Eliminando el usuario…'};
+function busyOn(m) { busyN++; $('busyT').textContent = m || 'Procesando…'; if (busyN === 1 && !$('busy').open) $('busy').showModal(); }
+function busyOff() { busyN = Math.max(0, busyN - 1); if (!busyN && $('busy').open) $('busy').close(); }
+const busyTxt = m => { $('busyT').textContent = m; };
+$('busy').addEventListener('cancel', e => e.preventDefault());   // Esc no lo cierra
+window.addEventListener('beforeunload', e => { if (busyN > 0) { e.preventDefault(); e.returnValue = ''; } });   // avisa si intentan cerrar la página
+async function llama(silent, fn, a) {
+  if (!silent) busyOn(MSG[fn]);
+  try { return await api(fn, SIN_TOKEN.has(fn) ? a : [TOKEN, ...a]); }
+  catch (e) {
+    if (/SESION_EXPIRADA/.test(e.message)) mostrarLogin('Tu sesión terminó. Ingresa de nuevo.'); else if (!SIN_TOKEN.has(fn)) toast(limpiaMsg(e.message));
+    throw e;
+  } finally { if (!silent) busyOff(); }
+}
+const call = (fn, ...a) => llama(false, fn, a);
+const callQ = (fn, ...a) => llama(true, fn, a);   // en silencio (actualización automática)
+
+let toastT;
+function toast(m) {
+  const t = $('toast'); t.textContent = m;
+  try { t.hidePopover(); } catch (e) {} try { t.showPopover(); } catch (e) {}
+  clearTimeout(toastT); toastT = setTimeout(() => { try { t.hidePopover(); } catch (e) {} }, 3500);
+}
+
+function load(silent) {
+  return (silent ? callQ : call)('getData').then(r => {
+    ME = r.user; CFG = r.cfg;
+    if (!r.cuadro && !soloAdm) { listo = false; return abrir(); }   // el cuadro ya no está disponible: volver a elegir
+    D = r.rows; COLS = r.columnas || {}; ver = r.version; CUR = r.cuadro;
+    D.forEach(x => { x.etq = x.victima || ('Sin nombre · Nro ' + x.nro + (x.expediente ? ' · ' + x.expediente.split(/\s+/)[0] : '')); });
+    pintaSelCuadro(r.cuadros || []);
+    $('navAdmin').classList.toggle('hide', ME.rol !== 'Administrador');
+    $('user').textContent = (ME.nombre || ME.usuario) + ' · ' + ME.rol;
+    $('cuaN').textContent = CUR ? 'Cuadro abierto:' : 'Sin cuadro elegido';
+    $('login').classList.add('hide'); listo = true; render();
+    if (r.warnings && r.warnings.length) toast(r.warnings[0]);
+  });
+}
+let pollOn = false, okT = Date.now();
+function conexion(ok) {   // si el servidor no responde por más de 30 segundos, se avisa que lo que se ve puede estar desactualizado
+  if (ok) { okT = Date.now(); $('offl').classList.add('hide'); return; }
+  if (Date.now() - okT < 30000) return;
+  $('offl').textContent = '⚠ Sin conexión con el servidor desde las ' + new Date(okT).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }) +
+    '. Los plazos y la lista de visitas que ves pueden estar desactualizados. Revisa tu internet; la página se actualizará sola cuando vuelva la conexión.';
+  $('offl').classList.remove('hide');
+}
+function poll() {   // cada 10 s: ¿cambió el contenido del Excel abierto o los datos de la app? Si sí, recarga en silencio
+  if (!TOKEN || !listo || pollOn || document.hidden) return;
+  pollOn = true;
+  api('getVersion', [TOKEN]).then(v => { conexion(true); if (v !== ver && !$('dlg').open && listo) { toast('Hay cambios: actualizando…'); return load(true); } })
+    .catch(e => { if (/SESION_EXPIRADA/.test(e.message)) mostrarLogin('Tu sesión terminó. Ingresa de nuevo.'); else conexion(false); }).finally(() => { pollOn = false; });
+}
+setInterval(poll, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+/* ----- Sesión (usuario y contraseña) ----- */
+let TOKEN = '', PWD = '', LU = '', ME = null, USR = [], CUA = [], admTab = 'mon';
+try { TOKEN = sessionStorage.getItem('tk') || ''; } catch (e) {}
+const guardaTk = t => { TOKEN = t; try { t ? sessionStorage.setItem('tk', t) : sessionStorage.removeItem('tk'); } catch (e) {} };
+const limpiaMsg = m => String(m || '').replace(/^(Error|Exception):\s*/i, '');
+function mostrarLogin(msg) { guardaTk(''); PWD = ''; ME = null; D = []; CUR = null; soloAdm = false; listo = false; $('cuaN').textContent = ''; $('cuaSel').classList.add('hide'); $('navAdmin').classList.add('hide'); document.querySelector('[data-t=inicio]').click(); $('login').classList.remove('hide'); pintaLogin('cred', msg); }
+function pintaLogin(modo, msg, extra) {
+  const m = msg ? '<p class="lerr">' + esc(msg) + '</p>' : '';
+  const cab = '<h2 style="margin:0">Sistema de Gestión de Visitas</h2><small style="color:var(--mute)">Comisaría PNP de la Familia</small>';
+  $('lbox').innerHTML = cab + m + ({
+    cred: '<label>Usuario<input id="lu" autocomplete="username" autocapitalize="none"></label><label>Contraseña<input id="lp" type="password" autocomplete="current-password"></label><button class="p" id="lgo">Ingresar</button>',
+    cambio: '<label>Nueva contraseña (mín. 8, con letras y números)<input id="n1" type="password" autocomplete="new-password"></label><label>Repite la contraseña<input id="n2" type="password" autocomplete="new-password"></label><button class="p" id="lgo">Guardar y entrar</button><button class="s" id="lback">Cerrar sesión</button>'
+  })[modo];
+  const go = { cred: doLogin, cambio: doCambio }[modo]; $('lgo').onclick = go;
+  document.querySelectorAll('#lbox input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+  if ($('lback')) $('lback').onclick = doLogout;
+  const f = $('lbox').querySelector('input'); if (f) f.focus();
+}
+async function conBoton(fn) { const b = $('lgo'), t = b.textContent; b.disabled = true; b.textContent = 'Un momento…'; try { await fn(); } finally { if ($('lgo')) { $('lgo').disabled = false; $('lgo').textContent = t; } } }
+function doLogin() {
+  LU = $('lu').value.trim(); PWD = $('lp').value;
+  if (!LU || !PWD) return pintaLogin('cred', 'Escribe tu usuario y contraseña.');
+  return conBoton(async () => {
+    try { entrada(await call('login', LU, PWD)); }
+    catch (e) { pintaLogin('cred', limpiaMsg(e.message)); }
+  });
+}
+function entrada(r) { guardaTk(r.token); ME = r.user; if (r.debe_cambiar) pintaLogin('cambio', 'Por seguridad, cambia tu contraseña temporal.'); else abrir(); }
+function doCambio() {
+  const a = $('n1').value, b = $('n2').value;
+  if (a !== b) return pintaLogin('cambio', 'Las contraseñas no coinciden.');
+  return conBoton(async () => { try { await call('cambiarPassword', PWD, a); PWD = ''; abrir(); } catch (e) { pintaLogin('cambio', limpiaMsg(e.message)); } });
+}
+
+/* ----- Elegir cuadro (después del login y cuando se pulsa "Cambiar de cuadro") ----- */
+async function abrir() {
+  let r; try { r = await call('inicio'); } catch (e) { return; }
+  ME = r.user;
+  if (r.cuadro) { soloAdm = false; return load(); }   // la sesión ya tenía un cuadro (p. ej. al recargar la página)
+  if (!r.cuadros.length && r.user.rol === 'Administrador') {   // todavía no hay cuadros: el administrador va directo a agregarlos
+    soloAdm = true; await load(); admTab = 'cua'; document.querySelector('[data-t=admin]').click(); return;
+  }
+  pintaCuadros(r, false);
+}
+function pintaCuadros(r, volver) {
+  listo = false; ME = r.user;
+  const adm = r.user.rol === 'Administrador';
+  const lista = r.cuadros.length
+    ? '<div style="display:flex;flex-direction:column;gap:8px">' + r.cuadros.map(c => '<button class="s cua" data-id="' + esc(c.id) + '" style="text-align:left;padding:12px"><b>' + esc(c.nombre) + '</b><br><small style="color:var(--mute)">' + esc(c.archivo || 'Excel (.xlsx)') + (r.cuadro && r.cuadro.id === c.id ? ' · abierto ahora' : '') + '</small></button>').join('') + '</div>'
+    : '<p style="margin:0;color:var(--mute)">' + (adm ? 'Todavía no hay cuadros. Pon los .xlsx en la carpeta Data y pulsa «Sincronizar ahora» en Administración → Cuadros.' : 'Todavía no hay cuadros disponibles. Avisa al administrador.') + '</p>';
+  $('lbox').innerHTML = '<h2 style="margin:0">¿Qué cuadro quieres ver?</h2><small style="color:var(--mute)">Sesión: ' + esc(r.user.nombre || r.user.usuario) + '</small>' + lista +
+    (adm && !r.cuadro ? '<button class="s" id="cadm">Solo administración</button>' : '') + (volver ? '<button class="s" id="cvolver">Volver</button>' : '') + '<button class="s" id="clo">Cerrar sesión</button>';
+  $('lbox').querySelectorAll('.cua').forEach(b => b.onclick = () => elegir(b.dataset.id));
+  if ($('cadm')) $('cadm').onclick = async () => { soloAdm = true; try { await load(); admTab = 'cua'; document.querySelector('[data-t=admin]').click(); } catch (e) {} };
+  if ($('cvolver')) $('cvolver').onclick = () => { $('login').classList.add('hide'); listo = true; };
+  $('clo').onclick = doLogout;
+  $('login').classList.remove('hide');
+}
+function resetVista() {   // limpia todo lo que dependía del cuadro anterior
+  selSet.clear(); selBusq.clear(); if (selL) selL.clearLayers(); origen = null; rutaPts = []; rutaDone = new Set(); rutaInfo = ''; hojaSel = ''; rutaId++; placing = null; placingNew = false; placingOrigen = false; D = []; draft = {}; editKey = null;
+  $('q').value = ''; $('qe').value = ''; $('qn').value = ''; riesgoSel = ''; colSel = null; qccHoja = ''; $('rta').innerHTML = ''; $('orgSel').value = 'base'; selTxt(); $('mres').innerHTML = ''; $('ms').value = ''; $('ban').classList.add('hide');
+  if (map) { if (rutaL) { map.removeLayer(rutaL); rutaL = null; } rg.clearLayers(); tmp.clearLayers(); map.getContainer().classList.remove('placing'); map.setView([CFG.base.lat, CFG.base.lng], 13); }
+}
+async function elegir(id) {
+  document.querySelectorAll('#lbox .cua').forEach(b => b.disabled = true);
+  try { await call('elegirCuadro', id); soloAdm = false; resetVista(); document.querySelector('[data-t=inicio]').click(); await load(); }
+  catch (e) { document.querySelectorAll('#lbox .cua').forEach(b => b.disabled = false); }
+}
+function pintaSelCuadro(cs) {   // lista de cuadros en la barra lateral: se cambia sin salir de la aplicación
+  const s = $('cuaSel');
+  s.innerHTML = (CUR ? '' : '<option value="">— elegir cuadro —</option>') + cs.map(c => '<option value="' + esc(c.id) + '"' + (CUR && CUR.id === c.id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('');
+  s.classList.toggle('hide', !cs.length);
+}
+async function abrirCuadro(id) {
+  if (!id || (CUR && CUR.id === id)) return;
+  if ($('dlg').open) $('dlg').close();
+  try { await call('elegirCuadro', id); soloAdm = false; resetVista(); await load(); toast('Cuadro abierto: ' + (CUR ? CUR.nombre : '')); }
+  catch (err) { if (CUR) $('cuaSel').value = CUR.id; }
+}
+$('cuaSel').onchange = e => abrirCuadro(e.target.value);
+
+/* Resumen de todos los cuadros (Inicio). Se pide en segundo plano y solo cuando cambian los datos. */
+let RG = null, rgVer = null, rgPend = false;
+function pintaResumen() {
+  if (!RG) return;
+  const n = (x, c) => x ? '<span class="b ' + c + '">' + x + '</span>' : '<span style="color:var(--mute)">0</span>';
+  const inf = c => { const i = c.inf || {}, a = i.atrasado || 0, p = (i.hoy || 0) + (i.manana || 0) + (i.mes || 0); return (a ? n(a, 'r') + ' <small>atrasados</small> ' : '') + (p ? n(p, 'a') + ' <small>por enviar</small>' : a ? '' : n(0)); };
+  $('resg').innerHTML = '<tr><th>Cuadro</th><th>Expedientes</th><th>Vigentes</th><th>Vencidas</th><th>Por vencer (≤ ' + CFG.dias + ' d)</th><th>Al día</th><th>Sin fecha de visita</th><th>Informes al juzgado</th></tr>' +
+    RG.map(c => '<tr class="c" onclick="abrirCuadro(\'' + esc(c.id) + '\')"' + (CUR && CUR.id === c.id ? ' style="background:#eef6f1;font-weight:600"' : '') + '><td>' + esc(c.nombre) + (CUR && CUR.id === c.id ? ' <small>(abierto)</small>' : '') + '</td>' +
+      (c.pendiente ? '<td colspan="7"><small>Leyendo el Excel…</small></td>' : c.error ? '<td colspan="7"><small>No se pudo leer: ' + esc(c.error) + '</small></td>' :
+      '<td>' + c.total + '</td><td>' + c.vigentes + '</td><td>' + n(c.vencidas, 'r') + '</td><td>' + n(c.porVencer, 'a') + '</td><td>' + n(c.alDia, 'g') + '</td><td>' + c.sinFecha + '</td><td style="white-space:nowrap">' + inf(c) + '</td>') + '</tr>').join('');
+  // medidas por tipo de riesgo y por cuadro (año); cada número abre la lista
+  const cats = RIESGOS.filter(k => RG.some(c => c.riesgos && c.riesgos[k]));
+  $('resr').innerHTML = !cats.length ? '<tr><td><small>' + (RG.some(c => c.pendiente) ? 'Leyendo los Excel…' : 'Sin datos de riesgo.') + '</small></td></tr>' :
+    '<tr><th>Cuadro</th>' + cats.map(k => '<th>' + k + '</th>').join('') + '<th>Total</th></tr>' +
+    RG.filter(c => c.riesgos).map(c => '<tr><td>' + esc(c.nombre) + '</td>' + cats.map(k => { const x = c.riesgos[k] || 0; return x ? '<td><a href="#" class="nr" onclick="verRiesgo(\'' + esc(c.id) + '\',\'' + k + '\');return false">' + x + '</a></td>' : '<td class="n0">0</td>'; }).join('') +
+      '<td>' + Object.values(c.riesgos).reduce((a, b) => a + b, 0) + '</td></tr>').join('');   // sin fila de total: un cuadro consolidado repite años de otros
+}
+function resumen() {
+  if (!TOKEN || !listo) return;
+  if (tab !== 'inicio' || rgPend || rgVer === ver) return pintaResumen();
+  rgPend = true;
+  callQ('resumenGeneral').then(r => { RG = r; rgVer = ver; pintaResumen(); if (r.some(x => x.pendiente)) { rgVer = null; setTimeout(resumen, 3000); } }).catch(() => {}).finally(() => { rgPend = false; });
+}
+async function doLogout() { try { await call('logout'); } catch (e) {} mostrarLogin(); }
+$('bout').onclick = doLogout;
+$('bpass').onclick = () => {
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Cambiar contraseña</h3><div style="display:grid;gap:8px"><label>Contraseña actual<input id="c0" type="password" style="width:100%"></label><label>Nueva contraseña (mín. 8, con letras y números)<input id="c1" type="password" style="width:100%"></label><label>Repite la nueva<input id="c2" type="password" style="width:100%"></label></div><div class="bar" style="margin-top:12px"><button class="p" id="cok">Guardar</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+  $('cok').onclick = () => {
+    if ($('c1').value !== $('c2').value) return toast('Las contraseñas nuevas no coinciden');
+    $('cok').disabled = true;
+    call('cambiarPassword', $('c0').value, $('c1').value).then(() => { $('dlg').close(); toast('Contraseña actualizada'); }).catch(() => { $('cok').disabled = false; });
+  };
+  $('dlg').showModal();
+};
+
+/* ----- Administración ----- */
+document.querySelectorAll('#admtabs button').forEach(b => b.onclick = () => { admTab = b.dataset.a; renderAdmin(); });
+function renderAdmin() {
+  if (!ME || ME.rol !== 'Administrador') return;
+  document.querySelectorAll('#admtabs button').forEach(b => { b.className = b.dataset.a === admTab ? 'p' : 's'; });
+  ({ mon: admMon, cua: admCua, usr: admUsr, aud: admAud })[admTab]();
+}
+const ACC = { REGISTRAR_VISITA: 'Visita registrada', ANULAR_VISITA: 'Visita anulada', ESTADO: 'Cambio de estado', UBICACION: 'Ubicación', NUEVO_REGISTRO: 'Nuevo registro', EDITAR: 'Edición de datos', EXPORTAR_WORD: 'Exportación a Word', CREAR_USUARIO: 'Usuario creado', EDITAR_USUARIO: 'Usuario editado', RESET_PASSWORD: 'Clave restablecida',
+             CAMBIO_PASSWORD: 'Cambio de clave', EDITAR_CUADRO: 'Cuadro editado', ELEGIR_CUADRO: 'Cuadro elegido', SINCRONIZAR: 'Sincronización', ELIMINAR_USUARIO: 'Usuario eliminado'};
+const EVT = { LOGIN_OK: 'Ingresó', LOGOUT: 'Salió', LOGIN_FALLIDO: 'Intento fallido', LOGIN_BLOQUEADO: 'Cuenta bloqueada', ELIMINAR_USUARIO_FALLIDO: 'Clave incorrecta al eliminar'};
+async function admMon() {
+  $('adm').innerHTML = '<small>Cargando…</small>';
+  const [r, rg] = await Promise.all([call('adminResumen').catch(() => null), callQ('resumenGeneral').catch(() => RG)]);
+  if (!r) { $('adm').innerHTML = '<p class="lerr">No se pudo cargar el monitoreo. Revisa el mensaje de error e intenta de nuevo.</p>'; return; }
+  if (!r.porDia) { $('adm').innerHTML = '<p class="lerr">El servidor respondió con datos incompletos. Vuelve a desplegar el Apps Script como «Nueva versión».</p>'; return; }
+  if (rg) { RG = rg; pintaResumen(); }   // las cifras de expedientes son EXACTAMENTE las de Inicio (misma fuente: resumenGeneral)
+  r.conectados = r.conectados || []; r.porUsuario = r.porUsuario || []; r.accesos = r.accesos || [];
+  const mx = Math.max(1, ...r.porDia.map(d => d.acciones));
+  const kp = [['Usuarios activos', r.usuarios.activos + ' / ' + r.usuarios.total], ['Conectados ahora', r.conectados.length], ['Accesos fallidos (24 h)', r.fallidos24]];
+  const EST = ['Vigente', 'Derivada', 'Acumulada', 'Culminada', 'Sin efecto', 'Archivada'];
+  const cu = (RG || []).filter(c => !c.pendiente && !c.error);
+  const est = cu.length ? '<table><tr><th>Cuadro</th>' + EST.map(e => '<th>' + e + '</th>').join('') + '<th>Vigentes sin ubicación</th></tr>' +
+    cu.map(c => '<tr><td>' + esc(c.nombre) + '</td>' + EST.map(e => '<td>' + ((c.estados || {})[e] || 0) + '</td>').join('') + '<td>' + (c.sinCoord == null ? '—' : c.sinCoord) + '</td></tr>').join('') + '</table>'
+    : '<p><small>' + ((RG || []).some(c => c.pendiente) ? 'Leyendo los Excel… vuelve a abrir Monitoreo en unos segundos.' : 'Sin datos.') + '</small></p>';
+  $('adm').innerHTML = '<p style="margin-top:0"><a href="' + esc(r.datosUrl) + '" target="_blank" rel="noopener">Abrir UIXDATA (datos del aplicativo)</a></p>' +
+    '<div class="kpis">' + kp.map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('') + '</div>' +
+    '<h4>Expedientes por cuadro <small style="font-weight:400;color:var(--mute)">(las mismas cifras de Inicio)</small></h4><table>' + ($('resg').innerHTML || '<tr><td><small>Cargando…</small></td></tr>') + '</table>' +
+    '<h4>Estado de las medidas por cuadro</h4>' + est +
+    '<h4>Actividad de los últimos 7 días</h4>' + r.porDia.map(d => '<div class="brow"><span>' + d.dia.slice(5) + '</span><div class="bar2"><i style="width:' + Math.round(d.acciones / mx * 100) + '%"></i></div><span>' + d.acciones + ' acciones · ' + d.visitas + ' visitas</span></div>').join('') +
+    '<h4>Actividad por usuario (30 días)</h4><table><tr><th>Usuario</th><th>Acciones</th><th>Visitas</th><th>Ediciones</th><th>Registros nuevos</th></tr>' +
+    (r.porUsuario.map(u => '<tr><td>' + esc(u.usuario) + '</td><td>' + u.total + '</td><td>' + u.visitas + '</td><td>' + u.ediciones + '</td><td>' + u.nuevos + '</td></tr>').join('') || '<tr><td colspan="5">Sin actividad</td></tr>') + '</table>' +
+    '<h4>Conectados ahora</h4><p>' + (r.conectados.map(esc).join(', ') || '—') + '</p>' +
+    '<h4>Accesos recientes</h4><table><tr><th>Fecha</th><th>Usuario</th><th>Evento</th></tr>' + r.accesos.map(a => '<tr><td>' + esc(a.fecha) + '</td><td>' + esc(a.usuario) + '</td><td>' + esc(EVT[a.evento] || a.evento) + '</td></tr>').join('') + '</table>';
+}
+/* Cuadros = los .xlsx de la carpeta Data (se detectan solos; la app los lee directamente) */
+async function admCua() {
+  $('adm').innerHTML = '<small>Cargando…</small>';
+  const cs = await call('adminCuadros').catch(() => null); if (!cs) return; CUA = cs;
+  const a = (href, t) => href ? ' <a class="s" style="text-decoration:none;color:inherit;display:inline-block" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + '</a>' : '';
+  $('adm').innerHTML = '<div class="bar"><button class="p" onclick="sincronizar()">⟳ Sincronizar ahora</button></div>' +
+    '<span class="help">Cada <b>.xlsx</b> de la carpeta <b>Data</b> es un cuadro; los nuevos aparecen solos. La aplicación lee cada Excel directamente (valores y colores) y lo vuelve a leer solo cuando cambia. Lo que se guarda desde la aplicación se escribe en el .xlsx original sin cambiar su formato. Un cuadro desactivado deja de aparecer, pero sus visitas y datos se conservan.</span>' +
+    (cs.length ? '<table><tr><th>Nombre</th><th>Archivo</th><th>Expedientes</th><th>Última lectura</th><th>Estado</th><th></th></tr>' + cs.map(c => '<tr><td><b>' + esc(c.nombre) + '</b><br>' + (c.activo ? '<span class="b g">disponible</span>' : '<span class="b n">desactivado</span>') + '</td><td>' + esc(c.archivo) +
+      '</td><td>' + c.expedientes + '</td><td>' + esc(c.sincronizado || '—') + '</td><td style="max-width:280px"><small>' + esc(c.estado) + '</small></td><td style="white-space:nowrap"><button class="s" onclick="formCuadro(\'' + esc(c.id) + '\')">Editar</button> <button class="s" onclick="sincronizar(\'' + esc(c.id) + '\')">Volver a leer</button>' +
+      a(c.url, 'Excel') + '</td></tr>').join('') + '</table>'
+      : '<p>Aún no hay cuadros. Pon los .xlsx en la carpeta Data y pulsa «Sincronizar ahora».</p>');
+}
+async function sincronizar(id) {
+  try {
+    const r = await call('adminSincronizar', { id: id || '' });
+    toast(id ? 'Cuadro leído de nuevo' : 'Listo: ' + r.nuevos + ' nuevos, ' + r.actualizados + ' revisados' + (r.pendientes ? ', ' + r.pendientes + ' pendientes' : '') + (r.errores.length ? ' · errores: ' + r.errores.join(' | ') : ''));
+  } catch (e) {}
+  admCua();
+}
+function formCuadro(id) {
+  const c = CUA.find(x => x.id === id); if (!c) return;
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Editar cuadro</h3><div style="display:grid;gap:8px">' +
+    '<label>Nombre (lo verán los usuarios)<input id="cn" style="width:100%" value="' + esc(c.nombre) + '"></label>' +
+    '<small style="color:var(--mute)">Archivo: ' + esc(c.archivo) + '</small>' +
+    '<label><input type="checkbox" id="ca" ' + (c.activo ? 'checked' : '') + '> Disponible para los usuarios</label></div>' +
+    '<div class="bar" style="margin-top:12px"><button class="p" id="cok">Guardar</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+  $('cok').onclick = () => {
+    $('cok').disabled = true;
+    call('adminEditarCuadro', { id, nombre: $('cn').value, activo: $('ca').checked }).then(() => { $('dlg').close(); toast('Cuadro actualizado'); admCua(); }).catch(() => { $('cok').disabled = false; });
+  };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+async function admUsr() {
+  $('adm').innerHTML = '<small>Cargando…</small>';
+  const us = await call('adminUsuarios').catch(() => null); if (!us) return; USR = us;
+  $('adm').innerHTML = '<div class="bar"><button class="p" onclick="formUsuario()">+ Nuevo usuario</button></div><table><tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr>' +
+    us.map(u => '<tr><td>' + esc(u.usuario) + '</td><td>' + esc(u.nombre) + '</td><td>' + esc(u.correo) + '</td><td>' + esc(u.rol) + '</td><td>' + (u.activo ? '<span class="b g">activo</span>' : '<span class="b n">inactivo</span>') + (u.debe_cambiar ? ' <span class="b a">clave temporal</span>' : '') + (u.bloqueado ? ' <span class="b r">bloqueado</span>' : '') + '</td><td>' + esc(u.ultimo || '—') +
+      '</td><td style="white-space:nowrap"><button class="s" onclick="formUsuario(\'' + esc(u.usuario) + '\')">Editar</button> <button class="s" onclick="resetClave(\'' + esc(u.usuario) + '\')">Restablecer clave</button>' +
+      (u.usuario !== ME.usuario ? ' <button class="s" style="color:var(--red)" onclick="eliminarUsuario(\'' + esc(u.usuario) + '\')">Eliminar</button>' : '') + '</td></tr>').join('') + '</table>';
+}
+
+function eliminarUsuario(u) {
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Eliminar usuario</h3><p>Vas a eliminar la cuenta <b>' + esc(u) + '</b>. No se puede deshacer (su historial en Auditoría se conserva). Si solo quieres bloquear su acceso, es mejor desactivarla con «Editar».</p>' +
+    '<label>Tu contraseña de administrador<input id="dp" type="password" autocomplete="current-password" style="width:100%"></label>' +
+    '<div class="bar" style="margin-top:12px"><button class="p" id="dok" style="background:var(--red)">Eliminar definitivamente</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+  const go = () => {
+    if (!$('dp').value) return toast('Escribe tu contraseña');
+    $('dok').disabled = true;
+    call('adminEliminarUsuario', u, $('dp').value).then(() => { $('dlg').close(); toast('Usuario eliminado'); admUsr(); }).catch(() => { $('dok').disabled = false; });
+  };
+  $('dok').onclick = go; $('dp').onkeydown = e => { if (e.key === 'Enter') go(); };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+function formUsuario(usuario) {
+  const u = usuario ? USR.find(x => x.usuario === usuario) : null, ed = !!u, st = 'style="width:100%"';
+  $('dlg').innerHTML = '<h3 style="margin-top:0">' + (ed ? 'Editar usuario' : 'Nuevo usuario') + '</h3><div style="display:grid;gap:8px">' +
+    '<label>Usuario (para ingresar)<input id="fu" ' + st + ' value="' + esc(u ? u.usuario : '') + '" ' + (ed ? 'readonly' : '') + ' autocapitalize="none"></label>' +
+    '<label>Nombre completo<input id="fn" ' + st + ' value="' + esc(u ? u.nombre : '') + '"></label>' +
+    '<label>Correo (opcional, solo de contacto)<input id="fc" type="email" ' + st + ' value="' + esc(u ? u.correo : '') + '" placeholder="nombre@gmail.com"></label>' +
+    '<label>Rol<select id="fr" ' + st + '><option' + (u && u.rol === 'Personal' ? ' selected' : '') + '>Personal</option><option' + (u && u.rol === 'Administrador' ? ' selected' : '') + '>Administrador</option></select></label>' +
+    (ed ? '<label><input type="checkbox" id="fa" ' + (u.activo ? 'checked' : '') + '> Cuenta activa</label>' : '<small style="color:var(--mute)">Se generará una contraseña temporal que el usuario deberá cambiar al entrar.</small>') +
+    '</div><div class="bar" style="margin-top:12px"><button class="p" id="fok">Guardar</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+  $('fok').onclick = () => {
+    $('fok').disabled = true;
+    call('adminGuardarUsuario', { nuevo: !ed, usuario: $('fu').value, nombre: $('fn').value, correo: $('fc').value, rol: $('fr').value, activo: ed ? $('fa').checked : true })
+      .then(r => { if (r.temporal) mostrarTemporal($('fu').value.trim().toLowerCase(), r.temporal); else { $('dlg').close(); toast('Usuario actualizado'); } admUsr(); })
+      .catch(() => { $('fok').disabled = false; });
+  };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function mostrarTemporal(u, p) {
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Contraseña temporal</h3><p>Entrega estos datos al usuario. <b>Esta contraseña no se volverá a mostrar</b>; deberá cambiarla en su primer ingreso.</p>' +
+    '<div class="box" style="background:#f6faf7"><div>Usuario: <b>' + esc(u) + '</b></div><div style="margin-top:6px">Contraseña: <input readonly value="' + esc(p) + '" onclick="this.select()" style="font-family:monospace;font-size:16px;width:12em"></div></div>' +
+    '<div class="bar" style="margin-top:12px"><button class="p" onclick="$(\'dlg\').close()">Listo</button></div>';
+  if (!$('dlg').open) $('dlg').showModal();
+}
+function resetClave(u) { if (confirm('¿Restablecer la contraseña de "' + u + '"? Se cerrarán sus sesiones abiertas y se quitará el bloqueo, si lo tiene.')) call('adminResetPassword', u).then(r => { mostrarTemporal(u, r.temporal); admUsr(); }); }
+async function admAud() {
+  if (!USR.length) USR = await call('adminUsuarios').catch(() => []);
+  $('adm').innerHTML = '<div class="bar"><select id="au"><option value="">Todos los usuarios</option>' + USR.map(u => '<option>' + esc(u.usuario) + '</option>').join('') + '</select>' +
+    '<select id="aa"><option value="">Todas las acciones</option>' + Object.entries(ACC).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select>' +
+    '<input id="at" placeholder="Buscar (expediente, texto…)"><label>Desde <input type="date" id="ad"></label><label>Hasta <input type="date" id="ah"></label><button class="p" id="ab">Buscar</button></div><div id="audres"></div>';
+  $('ab').onclick = buscarAud; buscarAud();
+}
+async function buscarAud() {
+  $('audres').innerHTML = '<small>Buscando…</small>';
+  const r = await call('adminAuditoria', { usuario: $('au').value, accion: $('aa').value, texto: $('at').value, desde: $('ad').value, hasta: $('ah').value }).catch(() => null); if (!r) return;
+  $('audres').innerHTML = '<small>' + r.length + ' registros' + (r.length === 300 ? ' (se muestran los 300 más recientes)' : '') + '</small><table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Expediente / cuadro</th><th>Detalle (antes → después)</th></tr>' +
+    r.map(a => '<tr><td style="white-space:nowrap">' + esc(a.fecha) + '</td><td>' + esc(a.usuario) + '</td><td>' + esc(ACC[a.accion] || a.accion) + '</td><td>' + esc(a.key) + '</td><td>' + esc(String(a.detalle).replace(/ -> /g, ' → ')) + '</td></tr>').join('') + '</table>';
+}
+
+
+
+const FUT_B = '<span class="b r" title="El Excel tiene una visita con fecha posterior a hoy (probable error de digitación). No se usó para calcular el plazo: corrígela en el Excel.">fecha futura en el Excel</span> ';
+function badge(r) { return (r.estado === 'Vigente' && r.fechaFutura && r.fechaFutura.length ? FUT_B : '') + badge0(r); }
+function badge0(r) {
+  if (r.estado !== 'Vigente') return '<span class="b n">' + esc(r.estado) + '</span>';
+  if (r.sinFecha) return '<span class="b n">falta fecha de última visita</span>';
+  if (r.dias == null) return '';
+  if (r.dias < 0) return '<span class="b r">vencida ' + (-r.dias) + ' d</span>';
+  if (r.dias <= CFG.dias) return '<span class="b a">vence en ' + r.dias + ' d</span>';
+  return '<span class="b g">' + r.dias + ' d</span>';
+}
+const urgent = () => D.filter(r => r.dias != null && r.dias <= CFG.dias).sort((a, b) => a.dias - b.dias);
+const hl = (t, q) => { t = esc(t); if (!q) return t; const e = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return t.replace(new RegExp(e, 'gi'), m => '<mark>' + m + '</mark>'); };
+
+document.querySelectorAll('nav button[data-t]').forEach(b => b.onclick = () => {
+  tab = b.dataset.t; document.querySelectorAll('nav button[data-t]').forEach(x => x.classList.toggle('on', x === b));
+  ['inicio', 'exp', 'mapa', 'admin'].forEach(t => $('t-' + t).classList.toggle('hide', t !== tab)); render(); if (tab === 'admin') renderAdmin();
+});
+
+function render() {
+  const v = D.filter(r => r.estado === 'Vigente');
+  $('iniCua').textContent = CUR ? 'Cuadro abierto: ' + CUR.nombre : '';
+  resumen();
+  const ax = $('abrirXlsx'); ax.classList.toggle('hide', !(CUR && CUR.url)); if (CUR && CUR.url) ax.href = CUR.url;
+  $('exGuard').textContent = CUR && CUR.guardado ? '· Última vez guardado en Drive: ' + CUR.guardado : '';
+  $('extAviso').classList.toggle('hide', !(CUR && CUR.externo));
+  $('extAviso').innerHTML = '⚠ Alguien guardó cambios <b>directamente en el Excel</b> hace poco (' + esc(CUR && CUR.guardado || '') + '). Si todavía lo está editando, espera a que termine antes de agregar o editar registros desde la aplicación: lo que tenga a medio escribir y aún no se haya guardado en Drive podría chocar con lo tuyo.';
+  const cd = v.filter(r => r.dias != null);   // con fecha para calcular el plazo
+  $('kpis').innerHTML = [['Vigentes', v.length], ['Visitas vencidas', cd.filter(r => r.dias < 0).length],
+    ['Por vencer (≤ ' + CFG.dias + ' d)', cd.filter(r => r.dias >= 0 && r.dias <= CFG.dias).length], ['Al día', cd.filter(r => r.dias > CFG.dias).length], ['Sin fecha de visita', v.length - cd.length]]
+    .map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('');
+  $('urg').innerHTML = CUR ? '<tr><th>Nro</th><th>Víctima</th><th>Dirección</th><th>Expediente</th><th>Riesgo</th><th>Última visita</th><th>Plazo</th></tr>' +
+    urgent().slice(0, 15).map(r => '<tr class="c" onclick="openExp(\'' + esc(r.key) + '\')"><td>' + esc(r.nro) + '</td><td>' + esc(r.etq) + '</td><td>' + esc(r.direccion) + '</td><td>' + esc(r.expediente) + '</td><td>' + esc(r.riesgo) + '</td><td>' + (r.ultima || '—') + '</td><td>' + badge(r) + '</td></tr>').join('')
+    : '<tr><td>No hay un cuadro abierto. Usa «Cambiar de cuadro» (abajo a la izquierda).</td></tr>';
+  const fu = v.filter(r => r.fechaFutura && r.fechaFutura.length);
+  $('futAviso').classList.toggle('hide', !fu.length);
+  $('futAviso').innerHTML = fu.length ? '⚠ ' + fu.length + (fu.length === 1 ? ' expediente vigente tiene' : ' expedientes vigentes tienen') + ' una visita con <b>fecha posterior a hoy</b> en el Excel (probable error de digitación). Esa fecha no se usó para calcular el plazo; corrígela en el Excel: ' +
+    fu.slice(0, 12).map(r => '<a href="#" onclick="openExp(\'' + esc(r.key) + '\');return false">Nro ' + esc(r.nro) + ' (' + esc(r.fechaFutura.join(', ')) + ')</a>').join(', ') + (fu.length > 12 ? '…' : '') : '';
+  pintaInformes(v);
+  if (tab === 'exp') renderTab();
+  if (tab === 'mapa') renderMapa();
+}
+
+/* ----- Informes al juzgado (columna MES INFORME) ----- */
+const INF_ORD = { hoy: 0, manana: 1, atrasado: 2, mes: 3 };
+function badgeInf(r) {
+  const i = r.inf; if (!i) return '';
+  if (i.est === 'hoy') return '<span class="b r">toca hoy</span>';
+  if (i.est === 'manana') return '<span class="b r">toca mañana</span>';
+  if (i.est === 'atrasado') return '<span class="b r">atrasado</span>';
+  if (i.est === 'mes') return '<span class="b a">' + (i.dias > 0 ? 'en ' + i.dias + ' d' : 'este mes') + '</span>';
+  return '<span class="b g">' + esc(r.mes) + '</span>';
+}
+let infAvisado = '';
+function pintaInformes(v) {
+  const p = (v || []).filter(r => r.inf && r.inf.est in INF_ORD).sort((a, b) => INF_ORD[a.inf.est] - INF_ORD[b.inf.est] || a.inf.dias - b.inf.dias);
+  const c = k => p.filter(r => r.inf.est === k).length, hm = c('hoy') + c('manana');
+  $('infBox').classList.toggle('hide', !CUR);
+  $('infK').innerHTML = [['Atrasados', c('atrasado')], ['Tocan hoy', c('hoy')], ['Tocan mañana', c('manana')], ['Resto del mes', c('mes')]]
+    .map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('');
+  $('infT').innerHTML = p.length ? '<tr><th>Nro</th><th>Víctima</th><th>Expediente</th><th>Riesgo</th><th>MES INFORME</th><th>Informe</th></tr>' +
+    p.slice(0, 30).map(r => '<tr class="c" onclick="openExp(\'' + esc(r.key) + '\')"><td>' + esc(r.nro) + '</td><td>' + esc(r.etq) + '</td><td>' + esc(r.expediente) + '</td><td>' + esc(r.riesgo) + '</td><td>' + esc(r.mes) + '</td><td>' + badgeInf(r) + '</td></tr>').join('') +
+    (p.length > 30 ? '<tr><td colspan="6"><small>… y ' + (p.length - 30) + ' más.</small></td></tr>' : '')
+    : '<tr><td><small>No hay informes pendientes este mes en el cuadro abierto.</small></td></tr>';
+  const marca = CUR ? CUR.id + '|' + hoyLocal() : '';   // aviso una sola vez por cuadro y por día
+  if (CUR && hm && infAvisado !== marca) { infAvisado = marca; toast('📄 ' + hm + (hm === 1 ? ' informe al juzgado toca' : ' informes al juzgado tocan') + ' hoy o mañana. Revísalos en Inicio.'); }
+}
+
+/* ----- Hoja de expedientes ----- */
+['q', 'qe', 'qn'].forEach(id => $(id).oninput = renderTab);
+const fg_ = h => { const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) < 110 ? '#fff' : '#111'; };
+/* Filtros por tipo de riesgo y por color de celda (los colores del Excel indican el estado de seguimiento) */
+const RIESGOS = ['Leve', 'Moderado', 'Severo', 'Muy severo', 'Severo extremo', 'No establecido', 'Otro', 'Sin dato'];
+let colSel = null, qccHoja = '', riesgoSel = '';   // colSel: color elegido (null = todos; '' = sin color); riesgoSel: tipo de riesgo ('' = todos)
+const colorDe = (r, j) => { const b = String((r.bg || [])[j] || '').toUpperCase(); return b === 'FFFFFF' ? '' : b; };
+$('qr').onchange = () => { riesgoSel = $('qr').value; renderTab(); };
+$('qcc').onchange = () => { colSel = null; renderTab(); };
+function filtroColor(c) { colSel = colSel === c ? null : c; renderTab(); }
+function quitarFiltros() { $('q').value = ''; $('qe').value = ''; $('qn').value = ''; riesgoSel = ''; colSel = null; renderTab(); }
+async function verRiesgo(cid, cat) {   // desde Inicio: abre el cuadro (si hace falta) y muestra la lista de ese riesgo
+  if (!CUR || CUR.id !== cid) { await abrirCuadro(cid); if (!CUR || CUR.id !== cid) return; }
+  $('q').value = ''; $('qe').value = ''; $('qn').value = ''; colSel = null; riesgoSel = cat;
+  const h = Object.keys(COLS).find(x => D.some(r => r.hoja === x && r.rc === cat)); if (h) hojaSel = h;
+  document.querySelector('[data-t=exp]').click();
+}
+function renderTab() {
+  const hojas = Object.keys(COLS); if (!hojas.length) { $('tab').innerHTML = ''; $('hojas').innerHTML = ''; $('cnt').textContent = ''; $('qc').innerHTML = ''; return; }
+  if (hojas.indexOf(hojaSel) < 0) hojaSel = hojas[0];
+  const q = $('q').value.trim(), qe = $('qe').value.trim(), qn = $('qn').value.trim(), qr = riesgoSel, L = s => String(s).toLowerCase();
+  const pasaTexto = r => (!q || L(Object.values(r).filter(x => typeof x === 'string').join(' ') + ' ' + r.pt).includes(L(q))) &&
+    (!qe || L(r.expediente).includes(L(qe)) || L(r.nro) === L(qe)) && (!qn || L(r.victima + ' ' + r.pt).includes(L(qn)));
+  $('hojas').innerHTML = hojas.map(h => '<button class="s' + (h === hojaSel ? ' on' : '') + '" data-h="' + esc(h) + '">' + esc(h) + ' (' + D.filter(r => r.hoja === h && pasaTexto(r) && (!qr || r.rc === qr)).length + ')</button>').join('');
+  $('hojas').querySelectorAll('button').forEach(b => b.onclick = () => { hojaSel = b.dataset.h; renderTab(); });
+  const cols = COLS[hojaSel], enHoja = D.filter(r => r.hoja === hojaSel), f1 = enHoja.filter(pasaTexto);
+  // tipo de riesgo: cuántas medidas de cada tipo hay en esta hoja (con los filtros de texto)
+  const nr = {}; f1.forEach(r => nr[r.rc] = (nr[r.rc] || 0) + 1);
+  $('qr').innerHTML = '<option value="">Todos (' + f1.length + ')</option>' + RIESGOS.filter(c => nr[c] || c === qr).map(c => '<option value="' + c + '"' + (c === qr ? ' selected' : '') + '>' + c + ' (' + (nr[c] || 0) + ')</option>').join('');
+  const f0 = f1.filter(r => !qr || r.rc === qr);
+  // color: columna cuyo color se cuenta (por defecto, la de la víctima)
+  const conColor = cols.map((c, i) => i).filter(i => enHoja.some(r => colorDe(r, i)));
+  if (qccHoja !== hojaSel || !$('qcc').options.length) {
+    qccHoja = hojaSel; colSel = null;
+    const iv = cols.findIndex(c => c.k === 'victima'), def = conColor.indexOf(iv) >= 0 ? iv : conColor[0];
+    $('qcc').innerHTML = conColor.map(i => '<option value="' + i + '"' + (i === def ? ' selected' : '') + '>' + esc(cols[i].h) + '</option>').join('');
+  }
+  $('qcc').parentNode.classList.toggle('hide', !conColor.length);
+  const jc = conColor.length ? +$('qcc').value : -1, nc = {};
+  if (jc >= 0) f0.forEach(r => { const c = colorDe(r, jc); nc[c] = (nc[c] || 0) + 1; });
+  $('qc').innerHTML = jc < 0 ? '' : Object.keys(nc).sort((a, b) => nc[b] - nc[a]).map(c => '<button class="chip' + (colSel === c ? ' on' : '') + '" title="' + (c ? '#' + c : 'Sin color') + '" onclick="filtroColor(\'' + c + '\')"><i style="background:' + (c ? '#' + c : '#fff') + '"></i>' + (c ? '' : 'Sin color ') + nc[c] + '</button>').join('');
+  const f = jc >= 0 && colSel !== null ? f0.filter(r => colorDe(r, jc) === colSel) : f0;
+  const MAXF = 500, vis = f.slice(0, MAXF);
+  const usa = cols.map((c, i) => vis.some(r => r.cel[i] || r.participantes.some(p => p.cel[i])));   // columnas totalmente vacías no se muestran
+  const ci = cols.map((c, i) => i).filter(i => usa[i]);
+  const hayF = q || qe || qn || qr || colSel !== null;
+  $('cnt').innerHTML = f.length + ' registros' + (f.length > MAXF ? ' (se muestran ' + MAXF + ')' : '') +
+    (qr ? ' · riesgo: <b>' + esc(qr) + '</b>' + (hojas.length > 1 ? ' (' + D.filter(r => r.rc === qr).length + ' en todas las hojas del cuadro)' : '') : '') + (colSel !== null ? ' · color <i style="display:inline-block;width:12px;height:12px;border:1px solid #0003;vertical-align:-1px;background:' + (colSel ? '#' + colSel : '#fff') + '"></i> en «' + esc(cols[jc].h) + '»' : '') +
+    (hayF ? ' · <a href="#" onclick="quitarFiltros();return false">Quitar filtros</a>' : '');
+  const td = (r, i, cel, bg, rowKey) => { const b = bg[i], st = b ? ' style="background:#' + b + ';color:' + fg_(b) + '"' : '', t = cols[i].k === 'victima' ? hl(cel[i], qn || q) : cols[i].k === 'expediente' ? hl(cel[i], qe || q) : esc(cel[i]); return '<td' + st + '>' + t + '</td>'; };
+  let h = '<tr>' + ci.map(i => '<th>' + esc(cols[i].h) + '</th>').join('') + '<th class="vv">Visita vence</th></tr>';
+  vis.forEach(r => {
+    const k = esc(r.key);
+    h += '<tr class="c" onclick="openExp(\'' + k + '\')">' + ci.map(i => td(r, i, r.cel, r.bg)).join('') + '<td class="vv">' + badge(r) + '</td></tr>';
+    r.participantes.forEach(p => { h += '<tr class="c" onclick="openExp(\'' + k + '\')">' + ci.map(i => td(r, i, p.cel, p.bg)).join('') + '<td class="vv"></td></tr>'; });
+  });
+  $('tab').innerHTML = h;
+}
+
+/* ----- Detalle del expediente ----- */
+function openExp(key) {
+  const r = D.find(x => x.key === key); if (!r) return;
+  const hoy = hoyLocal();
+  const F = [['Víctima', r.victima || '(sin nombre en el Excel)'], ['Edad / sexo', r.edad + ' / ' + r.sexo], ['Celular', r.celular], ['DNI', r.dni], ['Dirección', r.direccion], ['Expediente', r.expediente], ['Fecha de registro', r.fReg], ['Fecha de resolución', r.fRes], ['Tipo de violencia', r.violencia], ['Agresor', r.agresor], ['Riesgo', r.riesgo], ['Mes de informe', r.mes], ['Vigencia', r.vigencia], ['B.P (botón de pánico)', r.bp], ['Coordenadas', r.lat ? r.lat.toFixed(6) + ', ' + r.lng.toFixed(6) : 'Sin coordenadas (se usa la dirección)'], ['Próxima visita', r.proxima]];
+  const pt = r.participantes.length ? '<h4>Otras personas del expediente</h4><table>' + r.participantes.map(p => '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.edad) + ' ' + esc(p.sexo) + '</td><td>' + esc(p.dni) + '</td><td>' + esc(p.celular) + '</td><td>' + esc(p.direccion) + '</td></tr>').join('') + '</table>' : '';
+  const ex = Object.keys(r.extras).length ? '<details><summary>Otras columnas</summary><dl class="g2">' + Object.entries(r.extras).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl></details>' : '';
+  const vs = r.visitas.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).map(v => '<tr><td>' + (v.fecha || '—') + (r.fechaFutura && r.fechaFutura.includes(v.fecha) ? ' <span class="b r">futura: no se usa</span>' : '') + '</td><td>' + esc(v.tipo) + '</td><td>' + esc(v.texto || v.obs || '') + '</td><td>' + (v.tipo === 'Excel' ? '' : '<button class="s" onclick="anular(\'' + esc(v.id) + '\')">Anular</button>') + '</td></tr>').join('');
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Nro ' + esc(r.nro) + ' · ' + esc(r.hoja) + ' ' + badge(r) + (r.inf && r.inf.est !== 'futuro' ? ' <small>Informe:</small> ' + badgeInf(r) : '') + '</h3><dl class="g2">' + F.map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1] || '—') + '</dd>').join('') + '</dl>' + pt + ex +
+    '<h4>Visitas</h4><table>' + (vs || '<tr><td>Sin visitas registradas</td></tr>') + '</table>' +
+    '<div class="bar" style="margin-top:10px"><input type="date" id="vf" value="' + hoy + '" max="' + hoy + '"><select id="vt"><option>Presencial</option><option>Telefónica</option></select><input id="vo" placeholder="Lo que refiere (opcional)" style="flex:1;min-width:160px"><button class="p" onclick="visita(\'' + esc(key) + '\')">Registrar visita</button></div>' +
+    '<div class="bar"><select id="es"><option>Vigente</option><option>Derivada</option><option>Acumulada</option><option>Culminada</option><option>Sin efecto</option><option>Archivada</option></select><input id="rs" placeholder="Resolución (si queda sin efecto)"><button class="s" onclick="estado(\'' + esc(key) + '\')">Cambiar estado</button></div>' +
+    '<div class="bar"><button class="s" onclick="editar(\'' + esc(key) + '\')">Editar datos</button><button class="s" onclick="verEnMapa(\'' + esc(key) + '\')">Ver en el mapa</button>' + (CFG.word ? '<button class="s" onclick="abrirExport(\'' + esc(key) + '\')">Generar informe y oficio</button>' : '') + '<button class="s" onclick="$(\'dlg\').close()" style="margin-left:auto">Cerrar</button></div>';
+  $('es').value = r.estado; if (!$('dlg').open) $('dlg').showModal();
+}
+const act = (p, msg) => p.then(() => { toast(msg); return load(); });
+function visita(k) { act(call('saveVisit', k, $('vf').value, $('vt').value, $('vo').value), 'Visita registrada').then(() => openExp(k)); }
+function anular(id) { if (confirm('¿Anular esta visita?')) act(call('deleteVisit', id), 'Visita anulada').then(() => $('dlg').close()); }
+function estado(k) { act(call('setEstado', k, $('es').value, $('rs').value), 'Estado actualizado').then(() => openExp(k)); }
+/* ----- Generar informe y oficio (Word) ----- */
+let EX = null;
+const dl = f => { const a = document.createElement('a'); a.href = 'data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + f.b64; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+function filaAct(v) {
+  v = v || { fecha: hoyLocal(), tipo: 'Telefónica', refiere: '' };
+  return '<div class="bar act" style="margin:4px 0;align-items:center"><input type="checkbox" class="ac" checked><input type="date" class="af" value="' + esc(v.fecha) + '" max="' + hoyLocal() + '">' +
+    '<select class="at"><option' + (v.tipo === 'Telefónica' ? ' selected' : '') + '>Telefónica</option><option' + (v.tipo === 'Presencial' ? ' selected' : '') + '>Presencial</option></select>' +
+    '<input class="ar" placeholder="Lo que refiere" value="' + esc(v.refiere) + '" style="flex:2;min-width:200px"></div>';
+}
+function abrirExport(key) {
+  call('exportDefaults', key).then(d => {
+    EX = { key, d };
+    const L = (t, h) => '<label style="font-size:13px;color:var(--mute)">' + t + h + '</label>', I = (id, v) => '<input id="x_' + id + '" value="' + esc(v || '') + '" style="width:100%">';
+    $('dlg').innerHTML = '<h3 style="margin-top:0">Generar informe y oficio</h3>' +
+      '<small class="help" style="margin-top:0">Se crean dos archivos Word editables a partir de las plantillas de la comisaría. Revisa los datos: lo que dejes vacío saldrá como XXXX para completarlo en Word.</small>' +
+      '<div class="bar"><label><input type="checkbox" id="x_inf" ' + (d.plantillas.informe ? 'checked' : 'disabled') + '> Informe</label><label><input type="checkbox" id="x_ofi" ' + (d.plantillas.oficio ? 'checked' : 'disabled') + '> Oficio</label></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">' +
+      L('N.º de informe', I('in', '')) + L('N.º de oficio', I('on', '')) + L('Fecha del documento', I('fe', d.fecha)) + L('Juzgado (número)', I('ju', d.juez)) +
+      L('Riesgo', I('ri', d.riesgo)) + L('Celular de la víctima', I('ce', d.celular)) + L('A favor de', I('fa', d.favor)) + L('En contra de', I('co', d.contra)) + '</div>' +
+      '<label style="font-size:13px;color:var(--mute);display:block;margin-top:8px">Domicilio' + I('do', d.domicilio) + '</label>' +
+      '<label style="font-size:13px;color:var(--mute);display:block;margin-top:8px">Expedientes (uno por línea; el último es el expediente al que se acumulan los demás)<textarea id="x_ex" rows="3" style="width:100%">' + esc(d.expedientes.join('\n')) + '</textarea></label>' +
+      '<h4 style="margin:12px 0 2px">Actuaciones a incluir (visitas y llamadas)</h4><div id="x_acts">' + (d.visitas.length ? d.visitas.map(filaAct).join('') : '<small>No hay visitas registradas en la aplicación: agrega las actuaciones con el botón.</small>') + '</div>' +
+      '<div class="bar"><button class="s" onclick="if(!document.querySelector(\'#x_acts .act\'))$(\'x_acts\').innerHTML=\'\';$(\'x_acts\').insertAdjacentHTML(\'beforeend\',filaAct())">+ Agregar actuación</button></div>' +
+      '<label style="font-size:13px;color:var(--mute);display:block;margin-top:8px">Otra actuación (opcional, texto completo; p. ej. una derivación)<textarea id="x_ot" rows="2" style="width:100%"></textarea></label>' +
+      '<label style="font-size:13px;color:var(--mute);display:block;margin-top:8px">Anexo adicional (opcional)' + I('an', '') + '</label>' +
+      '<div class="bar" style="margin-top:12px"><button class="p" id="x_go" onclick="generarDocs()">Generar Word</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+    if (!$('dlg').open) $('dlg').showModal();
+  });
+}
+async function generarDocs() {
+  const v = id => $('x_' + id).value.trim();
+  const acts = [...document.querySelectorAll('#x_acts .act')].filter(r => r.querySelector('.ac').checked).map(r => ({ fecha: r.querySelector('.af').value, tipo: r.querySelector('.at').value, refiere: r.querySelector('.ar').value.trim() })).filter(a => a.fecha);
+  const d = { informe: $('x_inf').checked, oficio: $('x_ofi').checked, informeN: v('in'), oficioN: v('on'), fecha: v('fe'), anio: (EX.d.anio || ''), juez: v('ju'), riesgo: v('ri'), celular: v('ce'), favor: v('fa'), contra: v('co'), domicilio: v('do'),
+    victima: EX.d.victima, expedientes: v('ex').split(/\r?\n/).map(s => s.trim()).filter(Boolean), visitas: acts, otra: v('ot'), anexoOtro: v('an') };
+  const m = /(\d{4})\.?\s*$/.exec(d.fecha); if (m) d.anio = m[1];
+  $('x_go').disabled = true; $('x_go').textContent = 'Generando…';
+  try { const fs = await call('generarDocumentos', EX.key, d); for (const f of fs) { dl(f); await new Promise(r => setTimeout(r, 600)); } $('dlg').close(); toast('Word generado: ' + fs.map(f => f.name).join(', ')); }
+  catch (e) { $('x_go').disabled = false; $('x_go').textContent = 'Generar Word'; }
+}
+// Dirección "de la comisaría" -> texto que entiende el buscador: sin manzana, lote ni prefijos (ASOC., AA.HH., URB.)
+const limpiaDir = s => String(s).replace(/\b(SUB\s*)?(MZA?|MANZANA|LTE?|LOTE)\b\.?\s*[\w\-]+/gi, ' ').replace(/^\s*(ASOC(IACION|\.)?|AA\.?\s*HH\.?|A\.?\s*H\.?|URB(ANIZACION|\.)?|P\.?\s*J\.?)\s*/i, '')
+  .replace(/[,;·]+/g, ' ').replace(/\s+/g, ' ').trim();
+const RELLENO_ = /^(SUB|ZONA|SECTOR|ETAPA|NRO|N°|NO)$/i, ART_ = /^(DE|DEL|LA|LAS|LOS|EL|Y)$/i;
+function candidatos(dir) {   // del más preciso al más general: dirección limpia, nombre de la asociación o zona, sus primeras palabras
+  const c = limpiaDir(dir), w = c.split(' ').filter(x => x && !/^\d+$/.test(x) && !RELLENO_.test(x)), o = [c, w.join(' ')];
+  for (const n of [3, 2]) { const p = w.slice(0, n); if (w.length > n && !ART_.test(p[p.length - 1])) o.push(p.join(' ')); }
+  return [...new Set(o.filter(x => x && x.length >= 4))];
+}
+const gc = {};   // direcciones ya ubicadas en esta sesión
+const gcKey = r => r.key + '|' + r.direccion;
+let nomLast = 0;
+async function nomFetch(q) {   // Nominatim exige máximo 1 consulta por segundo
+  const w = nomLast + 1100 - Date.now(); if (w > 0) await new Promise(s => setTimeout(s, w));
+  nomLast = Date.now();
+  return (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pe&viewbox=-71.85,-16.10,-71.30,-16.65&bounded=1&q=' + encodeURIComponent(q + ', Arequipa'))).json();
+}
+async function nomi(dir) {   // prueba de lo más preciso a lo más general; devuelve null si nada coincide
+  busyOn('Buscando la dirección…');
+  try {
+    const RADIOS = [120, 200, 350, 500];   // cuanto más general la coincidencia, más grande el área estimada (metros)
+    const cs = candidatos(dir);
+    for (let i = 0; i < cs.length; i++) {
+      const j = await nomFetch(cs[i]);
+      if (j.length) return { lat: +j[0].lat, lng: +j[0].lon, por: cs[i], radio: RADIOS[Math.min(i, RADIOS.length - 1)] };
+    }
+    return null;
+  } catch (e) { return null; } finally { busyOff(); }
+}
+
+/* Una misma persona puede estar en varias filas u hojas del cuadro (por ejemplo, una fila sin dirección y otra con ella).
+   Para ubicarla en el MAPA se consideran todas sus filas; la Hoja de expedientes sigue mostrando el Excel tal cual. */
+const nrm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+let idxD = null, idxDe = null;   // índice nombre/DNI -> filas; se rehace cuando cambian los datos
+function filasDe(r) {   // la fila propia primero y luego las otras filas de la misma persona (mismo nombre completo o mismo DNI)
+  if (idxDe !== D) {
+    idxDe = D; idxD = new Map();
+    const add = (k, x) => { if (!idxD.has(k)) idxD.set(k, []); idxD.get(k).push(x); };
+    D.forEach(x => { const n = nrm(x.victima), d = String(x.dni || '').replace(/\D/g, ''); if (n.split(' ').length >= 2) add('N' + n, x); if (d.length >= 8) add('D' + d, x); });
+  }
+  const n = nrm(r.victima), d = String(r.dni || '').replace(/\D/g, ''), out = [r], vistos = new Set([r.key]);
+  [n.split(' ').length >= 2 ? 'N' + n : '', d.length >= 8 ? 'D' + d : ''].forEach(k => (k && idxD.get(k) || []).forEach(x => { if (!vistos.has(x.key)) { vistos.add(x.key); out.push(x); } }));
+  return out;
+}
+function direccionesDe(r) {   // direcciones distintas (o coordenadas) entre todas sus filas; las vacías no cuentan
+  const vistos = new Set(), out = [];
+  filasDe(r).forEach(x => {
+    const d = String(x.direccion || '').trim(), id = x.lat ? 'C' + (+x.lat).toFixed(5) + ',' + (+x.lng).toFixed(5) : 'D' + nrm(d);
+    if ((!x.lat && !d) || vistos.has(id)) return;
+    vistos.add(id); out.push({ fila: x, propia: x.key === r.key, direccion: d, lat: x.lat || null, lng: x.lng || null });
+  });
+  return out;
+}
+const dirElegida = {};   // clave del expediente -> dirección elegida en esta sesión
+let dirCancelada = false;
+function elegirDireccion(r, ops) {   // varias direcciones posibles: la persona elige cuál usar
+  return new Promise(res => {
+    const d = $('dlg'); if (d.open) d.close();
+    d.innerHTML = '<h3 style="margin-top:0">¿Qué dirección usar para ' + esc(r.etq) + '?</h3><p class="help">Esta persona aparece en varias filas del cuadro con direcciones distintas.</p>' +
+      ops.map((o, i) => '<label style="display:block;margin:8px 0;padding:8px;border:1px solid #c9d2cc;border-radius:8px;cursor:pointer"><input type="radio" name="dirop" value="' + i + '"' + (i ? '' : ' checked') + '> <b>' + esc(o.direccion || 'Ubicación guardada') + '</b>' + (o.lat ? ' <small>(con coordenadas)</small>' : '') +
+        '<br><small>Hoja ' + esc(o.fila.hoja) + ' · Nro ' + esc(o.fila.nro) + (o.propia ? ' (esta fila)' : '') + (o.fila.expediente ? ' · ' + esc(o.fila.expediente) : '') + '</small></label>').join('') +
+      '<div class="bar" style="justify-content:flex-end;margin:12px 0 0"><button class="s" id="dir_no">Cancelar</button><button class="p" id="dir_ok">Usar esta dirección</button></div>';
+    let listo = false; const fin = v => { if (listo) return; listo = true; if (d.open) d.close(); res(v); };
+    $('dir_ok').onclick = () => fin(ops[+d.querySelector('input[name=dirop]:checked').value]);
+    $('dir_no').onclick = () => fin(null);
+    d.addEventListener('close', () => fin(null), { once: true });
+    d.showModal();
+  });
+}
+/* Ubicación de una persona para el mapa: sus coordenadas; si no tiene, su dirección (o la de otra de sus filas).
+   Devuelve { lat, lng, radio, exacto, desde } o null. Solo se recuerdan los aciertos. */
+async function geoAprox(r) {
+  const k = gcKey(r);
+  if (gc[k]) return gc[k];
+  if (r.lat) return { lat: r.lat, lng: r.lng, radio: 0, exacto: true, desde: '' };
+  const ops = direccionesDe(r);
+  if (!ops.length) return null;   // ninguna de sus filas tiene dirección
+  let o = dirElegida[r.key] || (ops.length === 1 ? ops[0] : await elegirDireccion(r, ops));
+  if (!o) { dirCancelada = true; return null; }
+  dirElegida[r.key] = o;
+  const desde = o.propia ? '' : 'Dirección tomada de la hoja ' + o.fila.hoja + ', Nro ' + o.fila.nro;
+  let g = o.lat ? { lat: +o.lat, lng: +o.lng, radio: 0, exacto: true } : await nomi(o.direccion);
+  if (!g) return null;
+  g = Object.assign({}, g, { desde: desde });
+  if (!o.propia && ops.length === 1) toast(desde + '.');
+  gc[k] = g;
+  return g;
+}
+/* Mensaje cuando no se pudo ubicar a la persona */
+function sinUbicacion(r) {
+  if (dirCancelada) { dirCancelada = false; return 'No se eligió una dirección para ' + r.etq + '.'; }
+  const ops = direccionesDe(r);
+  return !ops.length ? 'Ninguna fila de ' + r.etq + ' tiene dirección. Fija su ubicación con «Editar datos».'
+    : 'No se encontró la dirección de ' + r.etq + ' en el mapa. Fija su ubicación con «Editar datos».';
+}
+function geo(q) {
+  if (!q) return;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pe&viewbox=-71.85,-16.10,-71.30,-16.65&bounded=1&q=' + encodeURIComponent(q + ', Arequipa, Perú'))
+    .then(r => r.json()).then(j => { if (j.length) map.flyTo([+j[0].lat, +j[0].lon], 17); else toast('No se encontró la zona: mueve el mapa y haz clic en la casa'); })
+    .catch(() => toast('No se pudo buscar la dirección: mueve el mapa manualmente'));
+}
+
+/* ----- Mapa y rutas ----- */
+let rg, tmp, selL, mk = {}, rutaPts = [], rutaDone = new Set(), rutaInfo = '', resBusq = [], rutaId = 0;
+const selBusq = new Map();   // resultados del buscador marcados con "Incluir en la ruta" (clave -> parada)
+function hoyLocal() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function initMap() {
+  if (map) return;
+  const AQP = L.latLngBounds([-16.65, -71.85], [-16.10, -71.30]);   // Arequipa metropolitana: el mapa no sale de esta zona
+  map = L.map('map', { minZoom: 11, maxBounds: AQP, maxBoundsViscosity: 1 }).setView([CFG.base.lat, CFG.base.lng], 13);
+  const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' }).addTo(map);
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' });
+  L.control.layers({ 'Calles': esri, 'OpenStreetMap': osm, 'Satélite': sat }).addTo(map);
+  grp = L.layerGroup().addTo(map); selL = L.layerGroup().addTo(map); rg = L.layerGroup().addTo(map); tmp = L.layerGroup().addTo(map);
+  map.on('click', e => {
+    if (placingNew) {   // la ubicación solo se cambia desde "Nuevo registro" o "Editar datos"
+      draft.lat = e.latlng.lat.toFixed(6); draft.lng = e.latlng.lng.toFixed(6); cancelar();
+      document.querySelector('[data-t=exp]').click(); abrirForm(); return;
+    }
+    if (placingOrigen) { placingOrigen = false; setOrigen(e.latlng.lat, e.latlng.lng); }
+  });
+  window.addEventListener('resize', () => map.invalidateSize());
+}
+const mapList = () => D.filter(r => r.estado === 'Vigente' && (r.dias == null || r.dias <= CFG.dias)).sort((a, b) => (a.dias ?? 999) - (b.dias ?? 999));   // las mismas de Inicio: vencidas + por vencer + sin fecha
+
+const selTxt = () => { const n = selSet.size + selBusq.size; $('selN').textContent = n + (n === 1 ? ' parada marcada' : ' paradas marcadas'); };
+const popupDe = r => '<b>' + esc(r.etq) + '</b><br>' + esc(r.direccion) + '<br><a href="#" onclick="regVisita(\'' + esc(r.key) + '\');return false">✔ Registrar visita</a> · <a href="#" onclick="openExp(\'' + esc(r.key) + '\');return false">Abrir expediente</a>';
+
+/* Puntos marcados con "Incluir en la ruta": solo estos (además de la comisaría) se dibujan en el mapa.
+   Con coordenadas -> punto; sin coordenadas -> área estimada (círculo) según su dirección escrita. */
+function pintaSel() {
+  if (!selL) return; selL.clearLayers();
+  const enRuta = new Set(rutaPts.map(p => p.key));   // las paradas de una ruta ya iniciada se dibujan numeradas
+  D.filter(r => selSet.has(r.key) && !enRuta.has(r.key)).forEach(r => {
+    if (r.lat) {
+      mk[r.key] = L.circleMarker([r.lat, r.lng], { radius: 7, color: '#222', weight: 1, fillOpacity: .9, fillColor: r.dias == null ? '#777' : r.dias < 0 ? '#b3261e' : r.dias <= CFG.dias ? '#b26a00' : '#2e7d4f' })
+        .addTo(selL).bindPopup(popupDe(r));
+      return;
+    }
+    const g = gc[gcKey(r)]; if (!g) return;
+    if (g.exacto) { mk[r.key] = L.circleMarker([g.lat, g.lng], { radius: 7, color: '#222', weight: 1, fillOpacity: .9, fillColor: '#b26a00' }).addTo(selL).bindPopup(popupDe(r) + (g.desde ? '<br><small>' + esc(g.desde) + '</small>' : '')); return; }
+    mk[r.key] = L.circle([g.lat, g.lng], { radius: g.radio || 200, color: '#b26a00', weight: 2, dashArray: '5', fillColor: '#b26a00', fillOpacity: .18 })
+      .addTo(selL).bindPopup(popupDe(r) + '<br><small>Zona aproximada (~' + (g.radio || 200) + ' m), según la dirección' + (g.desde ? ' (' + esc(g.desde) + ')' : '') + '. Para fijar el punto exacto usa «Editar datos».</small>');
+    L.circleMarker([g.lat, g.lng], { radius: 4, color: '#b26a00', fillColor: '#b26a00', fillOpacity: 1 }).addTo(selL).bindPopup(popupDe(r));
+  });
+  selBusq.forEach(x => { if (!enRuta.has(x.key)) L.circleMarker([x.lat, x.lng], { radius: 8, color: '#7b1fa2', fillColor: '#7b1fa2', fillOpacity: .6 }).addTo(selL).bindPopup('<b>' + esc(x.etq) + '</b><br>' + esc(x.direccion)); });
+}
+async function tog(k, on) {
+  if (!on) { selSet.delete(k); selTxt(); pintaSel(); return; }
+  selSet.add(k); selTxt();
+  const r = D.find(x => x.key === k); if (!r) return;
+  let ll = r.lat ? [r.lat, r.lng] : null;
+  if (!r.lat) {   // sin coordenadas: se estima el área por su dirección
+    const g = await geoAprox(r);
+    if (!g) { selSet.delete(k); selTxt(); renderMapa(); return toast(sinUbicacion(r)); }
+    ll = [g.lat, g.lng];
+  }
+  pintaSel();
+  if (ll && map && !map.getBounds().contains(ll)) map.panTo(ll);
+}
+function togBusq(i, on) {   // resultado del buscador incluido (o quitado) de la ruta
+  const x = resBusq[i]; if (!x) return; const key = 'bq:' + x.place_id;
+  if (on) {
+    const nom = x.name || String(x.display_name).split(',')[0];
+    selBusq.set(key, { key, extra: true, etq: nom, victima: nom, direccion: x.display_name, lat: +x.lat, lng: +x.lon, dias: null });
+  } else selBusq.delete(key);
+  selTxt(); pintaSel();
+}
+
+const hav = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(b.lat - a.lat), dg = t(b.lng - a.lng); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+function renderMapa() {
+  selTxt();
+  initMap(); setTimeout(() => map.invalidateSize(), 50); grp.clearLayers(); mk = {};
+  L.circleMarker([CFG.base.lat, CFG.base.lng], { radius: 10, color: '#1a5fd0', fillColor: '#1a5fd0', fillOpacity: .9 }).addTo(grp).bindPopup(esc(CFG.base.nombre));
+  if (origen) L.circleMarker([origen.lat, origen.lng], { radius: 10, color: '#7b1fa2', fillColor: '#7b1fa2', fillOpacity: .9 }).addTo(grp).bindPopup('Mi ubicación');
+  pintaSel();   // solo se dibujan las visitas marcadas con "Incluir en la ruta"
+  const ml = mapList(); $('lstN').textContent = '(' + ml.length + ': vencidas, por vencer o sin fecha)';
+  $('lst').innerHTML = ml.map(r => '<div class="it"><div><a href="#" onclick="verEnMapa(\'' + esc(r.key) + '\');return false"><b>' + esc(r.etq) + '</b></a> ' + badge(r) +
+    '<small>' + esc(r.direccion) + (r.lat ? '' : r.direccion ? ' · sin coordenadas (se usará la dirección)' : notaSinDir(r)) + '</small>' +
+    '<label class="inc"><input type="checkbox" ' + (selSet.has(r.key) ? 'checked ' : '') + 'onchange="tog(\'' + esc(r.key) + '\',this.checked)"> Incluir en la ruta</label></div>' +
+    '<button class="p" onclick="regVisita(\'' + esc(r.key) + '\')">✔ Registrar visita</button></div>').join('') || '<p>No hay visitas pendientes.</p>';
+}
+
+function notaSinDir(r) {   // fila sin dirección: ¿tiene otras filas con dirección?
+  const n = direccionesDe(r).length;
+  return n === 0 ? 'sin dirección en ninguna de sus filas' : n === 1 ? 'sin dirección en esta fila · se usará la de su otra fila' : 'sin dirección en esta fila · tiene ' + n + ' direcciones en otras filas (podrás elegir)';
+}
+function cerrarResultados() { $('mres').innerHTML = ''; resBusq = []; if (tmp) tmp.clearLayers(); }
+/* Mostrar a una persona en el mapa (NO cambia su ubicación; para eso está "Editar datos") */
+async function verEnMapa(key) {
+  const r = D.find(x => x.key === key); if (!r) return;
+  if ($('dlg').open) $('dlg').close();
+  document.querySelector('[data-t=mapa]').click();
+  tmp.clearLayers();
+  if (r.lat) {   // el punto es temporal: solo queda fijo en el mapa si se marca "Incluir en la ruta"
+    const m = L.circleMarker([r.lat, r.lng], { radius: 8, color: '#222', weight: 1, fillOpacity: .9, fillColor: '#1a5fd0' }).addTo(tmp).bindPopup(popupDe(r));
+    map.flyTo([r.lat, r.lng], 18); setTimeout(() => m.openPopup(), 900); return;
+  }
+  const g = await geoAprox(r);
+  if (!g) return toast(sinUbicacion(r));
+  if (g.exacto) {
+    const m = L.circleMarker([g.lat, g.lng], { radius: 8, color: '#222', weight: 1, fillOpacity: .9, fillColor: '#1a5fd0' }).addTo(tmp).bindPopup(popupDe(r) + (g.desde ? '<br><small>' + esc(g.desde) + '</small>' : ''));
+    map.flyTo([g.lat, g.lng], 18); setTimeout(() => m.openPopup(), 900); return;
+  }
+  L.circle([g.lat, g.lng], { radius: g.radio || 200, color: '#b26a00', weight: 2, dashArray: '5', fillColor: '#b26a00', fillOpacity: .18 }).addTo(tmp)
+    .bindPopup('<b>' + esc(r.etq) + '</b><br>Zona aproximada (~' + (g.radio || 200) + ' m), según la dirección' + (g.desde ? '<br><small>' + esc(g.desde) + '</small>' : '') + '<br><a href="#" onclick="editar(\'' + esc(key) + '\');return false">Editar datos para fijar la ubicación</a>').openPopup();
+  map.flyTo([g.lat, g.lng], 16);
+}
+
+/* Buscador libre del mapa */
+async function buscarLugar() {
+    const q = $('ms').value.trim(); if (!q) return;
+  busyOn('Buscando la zona…');
+  try {
+    const j = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=pe&viewbox=-71.85,-16.10,-71.30,-16.65&bounded=1&q=' + encodeURIComponent(/arequipa/i.test(q) ? q : q + ', Arequipa'))).json();
+    resBusq = j;
+    const cab = '<div class="mrow" style="justify-content:space-between;position:sticky;top:0;background:var(--card)"><small>' + (j.length ? 'Elige un resultado para verlo, o márcalo para incluirlo en la ruta:' : 'Sin resultados. Prueba con otra calle, zona o referencia.') + '</small><button class="s" onclick="cerrarResultados()" title="Cerrar resultados">✕ Cerrar</button></div>';
+    $('mres').innerHTML = cab + j.map((x, i) => '<div class="it"><div><a href="#" onclick="irResultado(' + i + ');return false">' + esc(x.display_name) + '</a>' +
+                        '<label class="inc"><input type="checkbox" ' + (selBusq.has('bq:' + x.place_id) ? 'checked ' : '') + 'onchange="togBusq(' + i + ',this.checked)"> Incluir en la ruta</label></div></div>').join('');
+    
+    } catch (e) { $('mres').innerHTML = '<small>No se pudo buscar (revisa la conexión).</small>'; } finally { busyOff(); }
+}
+function irResultado(i) {
+  const x = resBusq[i]; if (!x) return; const ll = [+x.lat, +x.lon]; tmp.clearLayers();
+  L.circleMarker(ll, { radius: 9, color: '#7b1fa2', fillOpacity: .5 }).addTo(tmp)
+    .bindPopup(esc(x.display_name) + '<br><a href="#" onclick="setOrigen(' + ll[0] + ',' + ll[1] + ');return false">Usar como punto de salida</a>').openPopup();
+  map.flyTo(ll, 17);
+}
+
+/* Salir del modo "ubicar casa en el mapa": oculta el aviso y quita el cursor de cruz */
+function cancelar() {
+  placing = null; placingNew = false;
+  const ban = $('ban');
+  if (ban) { ban.classList.add('hide'); ban.innerHTML = ''; }
+  if (map) map.getContainer().classList.remove('placing');
+}
+
+/* Limpiar todo el mapa para una consulta nueva */
+function limpiarMapa() {
+  rutaId++; cancelar(); placingOrigen = false;
+  if (rutaL) { map.removeLayer(rutaL); rutaL = null; }
+  rg.clearLayers(); tmp.clearLayers(); rutaPts = []; rutaDone = new Set(); rutaInfo = ''; resBusq = [];
+  selSet.clear(); selBusq.clear(); origen = null; $('orgSel').value = 'base'; selTxt(); $('rta').innerHTML = ''; $('mres').innerHTML = ''; $('ms').value = '';
+  renderMapa(); map.setView([CFG.base.lat, CFG.base.lng], 13); toast('Mapa limpio');
+}
+
+/* Registrar visita (marca como visitada) */
+function regVisita(k) {
+  const r = D.find(x => x.key === k); if (!r) return; const hoy = hoyLocal();
+  $('dlg').innerHTML = '<h3 style="margin-top:0">Registrar visita</h3><p><b>' + esc(r.etq) + '</b><br><small>' + esc(r.direccion) + '</small></p>' +
+    '<div class="bar"><label>Fecha<br><input type="date" id="rv_f" value="' + hoy + '" max="' + hoy + '"></label><label>Tipo<br><select id="rv_t"><option>Presencial</option><option>Telefónica</option></select></label></div>' +
+    '<label style="display:block;font-size:13px;color:var(--mute);margin-bottom:8px">Lo que refiere (opcional)<br><textarea id="rv_o" rows="2" style="width:100%"></textarea></label>' +
+    '<div class="bar"><button class="p" id="rv_ok" onclick="confirmarVisita(\'' + esc(k) + '\')">✔ Confirmar visita</button><button class="s" onclick="$(\'dlg\').close()">Cancelar</button></div>';
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+function confirmarVisita(k) {
+  $('rv_ok').disabled = true; const tipo = $('rv_t').value;
+  call('saveVisit', k, $('rv_f').value, $('rv_t').value, $('rv_o').value)
+    .then(() => {
+      selSet.delete(k); $('dlg').close(); toast('✔ Visita registrada'); selTxt();
+      if (rutaPts.some(p => p.key === k)) seguirRuta(k, tipo === 'Presencial');   // se quita de la ruta y se recalcula con las que faltan
+      else pintaSel();
+      return load();   // la lista de pendientes también se actualiza
+    })
+    .catch(() => { $('rv_ok').disabled = false; });
+}
+
+/* Ruta */
+const SERV_RUTA = {   // a pie solo usa el servidor con perfil peatonal (el servidor de respaldo solo calcula rutas en carro)
+  car: ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'],
+  foot: ['https://routing.openstreetmap.de/routed-foot/route/v1/foot/']
+};
+async function pedirRuta(c, modo) {   // prueba los servidores de rutas; si ninguno responde en 9 s, devuelve null
+  const coords = c.map(p => p.lng + ',' + p.lat).join(';');
+  for (const u of SERV_RUTA[modo] || SERV_RUTA.car) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    try { const j = await (await fetch(u + coords + '?overview=full&geometries=geojson', { signal: ctl.signal })).json(); clearTimeout(t); if (j.code === 'Ok') return j.routes[0]; }
+    catch (e) { clearTimeout(t); }
+  }
+  return null;
+}
+
+function quitarParada(k) {
+  selBusq.delete(k); selSet.delete(k); selTxt();
+  seguirRuta(k, true);
+}
+/* Tras una parada: la ruta sigue DESDE ese punto (si se estuvo ahí) y, con «Más cercana primero», se reordena desde allí */
+function seguirRuta(k, estuvoAhi) {
+  const p = rutaPts.find(x => x.key === k);
+  let resto = rutaPts.filter(x => x.key !== k);
+  const desde = estuvoAhi && p ? { lat: p.lat, lng: p.lng } : rutaDesde;
+  if ($('ord').value !== 'urg' && desde) resto = ordenarCercanas(resto, desde);
+  trazarRuta(resto, rutaModo, ++rutaId, desde).catch(() => {});
+}
+const ordenarCercanas = (pts, desde) => { pts = pts.slice(); const o = []; let cur = desde; while (pts.length) { pts.sort((a, b) => hav(cur, a) - hav(cur, b)); cur = pts.shift(); o.push(cur); } return o; };
+
+function pintaRuta() {
+  if (!rutaPts.length) { $('rta').innerHTML = ''; return; }
+  $('rta').innerHTML = '<b>Ruta (' + rutaPts.length + (rutaPts.length === 1 ? ' parada' : ' paradas') + ')</b>' + (rutaDesde ? ' <small>· desde la última parada visitada</small>' : '') + '<ol style="padding-left:20px;margin:6px 0">' + rutaPts.map(r => '<li style="margin-bottom:6px">' +
+    (rutaDone.has(r.key) ? '<s>' + esc(r.etq) + '</s> ✔ visitada'
+      : esc(r.etq) + (r.aprox ? ' <small>(zona aprox.)</small>' : '') + ' ' +
+        (r.extra
+          ? '<button class="s" onclick="quitarParada(\'' + esc(r.key) + '\')">✔ Lugar visitado</button>'
+          : '<button class="s" onclick="regVisita(\'' + esc(r.key) + '\')">✔ Registrar visita</button>')) + '</li>').join('') +
+    '</ol><small>' + esc(rutaInfo) + '</small>';
+}
+
+let rutaModo = 'car', rutaDesde = null;   // rutaDesde: punto de partida tras visitar una parada (null = comisaría u origen elegido)
+async function trazarRuta(pts, modo, id, desde) {
+  rutaModo = modo; rutaPts = pts; rutaDone = new Set(); rutaDesde = desde || null; rutaInfo = 'Calculando la ruta por calles…';
+  if (rutaL) { map.removeLayer(rutaL); rutaL = null; }
+  rg.clearLayers(); tmp.clearLayers(); pintaSel();
+  if (!pts.length) { rutaInfo = ''; pintaRuta(); return; }
+  pts.forEach(p => { if (p.aprox) L.circle([p.lat, p.lng], { radius: p.radio || 200, color: '#b26a00', weight: 2, dashArray: '5', fillColor: '#b26a00', fillOpacity: .18, interactive: false }).addTo(rg); });
+  pts.forEach((p, i) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<div class="num">' + (i + 1) + '</div>', iconSize: [26, 26] }) }).addTo(rg).bindPopup((i + 1) + '. ' + esc(p.victima)));
+  const c = [rutaDesde || origen || CFG.base].concat(pts), recta = () => L.polyline(c.map(p => [p.lat, p.lng]), { color: '#1a5fd0', dashArray: '6', weight: 3 }).addTo(map);
+  rutaL = recta(); map.fitBounds(rutaL.getBounds(), { padding: [30, 30] }); pintaRuta();
+  const rt = await pedirRuta(c, modo);
+  if (id !== rutaId) return;
+  map.removeLayer(rutaL);
+  if (rt) { rutaL = L.geoJSON(rt.geometry, { style: { color: modo === 'foot' ? '#2e7d4f' : '#1a5fd0', weight: 5, dashArray: modo === 'foot' ? '2 8' : null, lineCap: 'round' } }).addTo(map); rutaInfo = (modo === 'foot' ? '🚶 A pie: ' : '🚗 En carro: ') + (rt.distance / 1000).toFixed(1) + ' km · ' + Math.round(rt.duration / 60) + ' min' + (modo === 'foot' ? '' : ' (sin tráfico)'); }
+  else { rutaL = recta(); rutaInfo = 'No se pudo obtener la ruta por calles (los servidores no respondieron): se muestra una línea recta.'; }
+  map.fitBounds(rutaL.getBounds(), { padding: [30, 30] }); pintaRuta();
+}
+
+
+$('go').onclick = async () => {
+  const btn = $('go'), id = ++rutaId; btn.disabled = true; busyOn('Calculando la ruta…');
+  try {
+    if ($('orgSel').value === 'gps') {   // se toma la ubicación actual justo al iniciar
+      busyTxt('Obteniendo tu ubicación…');
+      try { const p = await gps(); origen = { lat: p.lat, lng: p.lng }; }
+      catch (e) { $('orgSel').value = 'base'; origen = null; toast('No se pudo obtener tu ubicación: se saldrá desde la comisaría'); }
+      renderMapa();
+    } else if ($('orgSel').value === 'base') origen = null;
+    let pts = [], sin = [];
+    const modo = $('modo').value === 'foot' ? 'foot' : 'car';
+    const marcados = D.filter(x => selSet.has(x.key)).concat([...selBusq.values()]);
+    if (!marcados.length) return toast('Marca al menos una parada con "Incluir en la ruta"');
+    for (const r of marcados) {
+      if (r.lat) { pts.push(r); continue; }
+      busyTxt('Buscando la dirección de ' + r.etq + '…');
+      const g = await geoAprox(r);
+      if (g) pts.push(Object.assign({}, r, g, { aprox: !g.exacto })); else sin.push(r.etq);
+    }
+    if (id !== rutaId) return;
+    const avisoSin = () => alert('No se pudo ubicar (ni por su dirección ni por la de sus otras filas) a:\n\n• ' + sin.join('\n• ') + '\n\nFija su ubicación en el expediente: «Editar datos» → «Marcar en el mapa». ' + (pts.length ? 'La ruta se calculó sin esa(s) parada(s).' : ''));
+    if (!pts.length) return avisoSin();
+    busyTxt('Calculando la ruta…');
+    if ($('ord').value === 'urg') pts.sort((a, b) => (a.dias ?? 999) - (b.dias ?? 999));
+    else pts = ordenarCercanas(pts, origen || CFG.base);
+    
+    await trazarRuta(pts, modo, id);
+    if (id !== rutaId) return;
+    if (sin.length) setTimeout(avisoSin, 300);
+  } finally { btn.disabled = false; busyOff(); }
+};
+
+$('clr').onclick = limpiarMapa;
+$('msb').onclick = buscarLugar;
+$('ms').onkeydown = e => { if (e.key === 'Enter') buscarLugar(); };
+
+/* ----- Nuevo registro / Editar datos ----- */
+let editKey = null;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MES_RE = /^([a-záéíóúñ]+)\s+(\d{4})$/i;
+const limpio = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+const opcionesDe = (campo, base) => { const s = new Set(base); D.forEach(r => { const v = limpio(r[campo]).toUpperCase(); if (v) s.add(v); }); return [...s].sort(); };
+const EST = 'style="width:100%;color:var(--ink)"';
+const I = (id, type, val, x) => '<input id="n_' + id + '" type="' + type + '" value="' + esc(val == null ? '' : val) + '" ' + (x || '') + ' ' + EST + '>';
+const S = (id, opts, cur) => {   // lista desplegable (sin autocompletar); si el valor actual no está en la lista, se agrega
+  cur = limpio(cur); const o = opts.slice(); if (cur && !o.includes(cur)) o.unshift(cur);
+  return '<select id="n_' + id + '" ' + EST + '><option value="">— elegir —</option>' + o.map(x => '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+};
+const LB = (t, h) => '<label style="font-size:13px;color:var(--mute)">' + t + h + '</label>';
+
+function leerForm() {
+  ['victima', 'edad', 'sexo', 'celular', 'dni', 'direccion', 'expediente', 'fReg', 'fRes', 'violencia', 'agresor', 'riesgo', 'vigencia'].forEach(k => { draft[k] = limpio($('n_' + k).value); });
+  const m = $('n_mm').value, a = $('n_ma').value;
+  draft.mes = (m && a) ? m + ' ' + a : (draft.mesOrig && !MES_RE.test(limpio(draft.mesOrig)) ? draft.mesOrig : '');   // si el mes original no tenía formato "mes año", se conserva
+  draft.bp = $('n_bp').checked; draft.lat = $('n_lat').value.trim(); draft.lng = $('n_lng').value.trim();
+  return draft;
+}
+function nuevo() { editKey = null; draft = {}; abrirForm(); }
+function editar(key) {
+  const r = D.find(x => x.key === key); if (!r) return;
+  editKey = key;
+  draft = { victima: r.victima, edad: r.edad, sexo: r.sexo, celular: r.celular, dni: r.dni, direccion: r.direccion, expediente: r.expediente, fReg: r.fReg, fRes: r.fRes,
+    violencia: r.violencia, agresor: r.agresor, riesgo: r.riesgo, mes: r.mes, mesOrig: r.mes, vigencia: r.vigencia, bp: !!r.bp, lat: r.lat || '', lng: r.lng || '' };
+  abrirForm();
+}
+function abrirForm() {
+  const d = draft, hoy = hoyLocal(), y = new Date().getFullYear(), m = MES_RE.exec(limpio(d.mes));
+  const anios = [y - 1, y, y + 1, y + 2, y + 3].map(String);
+  $('dlg').innerHTML = '<h3 style="margin-top:0">' + (editKey ? 'Editar datos' : 'Nuevo registro') + '</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px">' +
+    LB('Nombres y apellidos de la víctima *', I('victima', 'text', d.victima)) + LB('Edad', I('edad', 'text', d.edad, 'inputmode="numeric" maxlength="10"')) +
+    LB('Sexo', S('sexo', ['F', 'M', 'Otro'], d.sexo)) + LB('Celular', I('celular', 'tel', d.celular)) + LB('DNI', I('dni', 'text', d.dni, 'maxlength="12"')) +
+    LB('Dirección', I('direccion', 'text', d.direccion)) + LB('Expediente *', I('expediente', 'text', d.expediente)) +
+    LB('Fecha de registro', I('fReg', 'date', d.fReg || (editKey ? '' : hoy))) + LB('Fecha de resolución', I('fRes', 'date', d.fRes)) +
+    LB('Tipo de violencia', S('violencia', opcionesDe('violencia', ['FISICO Y PSIC', 'FISICO', 'PSICOLOGICO', 'SEXUAL', 'ECONOMICO']), limpio(d.violencia).toUpperCase())) +
+    LB('Agresor (solo nombre)', I('agresor', 'text', d.agresor)) +
+    LB('Tipo de riesgo', S('riesgo', opcionesDe('riesgo', ['LEVE', 'MODERADO', 'SEVERO', 'SEVERO EXTREMO']), limpio(d.riesgo).toUpperCase())) +
+    LB('Mes de informe', '<div style="display:flex;gap:6px">' + S('mm', MESES, m ? m[1].toLowerCase() : '') + S('ma', anios, m ? m[2] : '') + '</div>') +
+    LB('Tiempo de vigencia', I('vigencia', 'text', d.vigencia)) + '</div>' +
+    '<label style="display:block;margin:10px 0"><input type="checkbox" id="n_bp" ' + (d.bp ? 'checked' : '') + '> Botón de pánico (B.P)</label>' +
+    '<b>Coordenadas</b><div class="bar" style="margin-top:6px"><input id="n_lat" placeholder="Latitud" value="' + esc(d.lat || '') + '"><input id="n_lng" placeholder="Longitud" value="' + esc(d.lng || '') + '">' +
+    '<button class="s" onclick="buscarNuevo()">Buscar por dirección</button><button class="s" onclick="ubicarNuevo()">Marcar en el mapa</button></div>' +
+    '<small style="color:var(--mute)">Si no hay coordenadas, se usará la dirección escrita para ubicarla de forma aproximada.</small>' +
+    '<div class="bar" style="margin-top:12px"><button class="p" id="gn" onclick="guardarForm()">' + (editKey ? 'Guardar cambios' : 'Guardar en el Excel') + '</button><button class="s" onclick="draft={};editKey=null;$(\'dlg\').close()">Cancelar</button></div>';
+  if (!$('dlg').open) $('dlg').showModal();
+}
+async function buscarNuevo() {
+  leerForm(); if (!draft.direccion) return toast('Escribe primero la dirección');
+  toast('Buscando…'); const g = await nomi(draft.direccion);
+  if (!g) return toast('No se encontró la dirección: usa "Marcar en el mapa"');
+  $('n_lat').value = g.lat.toFixed(6); $('n_lng').value = g.lng.toFixed(6); toast('Ubicación aproximada: puedes afinarla en el mapa');
+}
+function ubicarNuevo() {
+  leerForm(); $('dlg').close();
+  document.querySelector('[data-t=mapa]').click();
+  placing = null; placingNew = true; $('ban').classList.remove('hide');
+  $('ban').innerHTML = '<span>Haz clic sobre la casa de <b>' + esc(draft.victima || 'la persona') + '</b></span><input id="gq" style="flex:1;min-width:150px" placeholder="Buscar calle o zona"><button class="s" onclick="geo($(\'gq\').value)">Buscar</button><button class="s" onclick="cancelar();abrirForm()">Cancelar</button>';
+  $('gq').value = limpiaDir(draft.direccion || ''); map.getContainer().classList.add('placing');
+  if (draft.lat) map.flyTo([+draft.lat, +draft.lng], 18); else geo($('gq').value);
+}
+function guardarForm() {
+  leerForm();
+  if (!draft.victima && !editKey) return toast('Falta el nombre de la víctima');
+  if (!draft.expediente) return toast('Falta el número de expediente');
+  if (CUR && CUR.externo && !confirm('Alguien guardó cambios directamente en el Excel hace poco (' + (CUR.guardado || '') + ').\n\nLa aplicación no sobrescribe lo que ya está guardado en Drive, pero si esa persona todavía está escribiendo una fila, podrían chocar.\n\n¿Guardar de todos modos?')) return;
+  $('gn').disabled = true;
+  const edit = !!editKey, p = edit ? call('updateRow', editKey, draft) : call('addRow', draft);
+  p.then(r => { toast(edit ? 'Cambios guardados' : 'Registro agregado: Nro ' + r.nro); draft = {}; editKey = null; $('dlg').close(); load(); })
+   .catch(() => { $('gn').disabled = false; });
+}
+window.addEventListener('unhandledrejection', e => { e.preventDefault(); console.error('Error no controlado:', e.reason); });   // los errores del servidor ya se muestran con toast; los demás quedan en la consola (F12)
+
+function setOrigen(lat, lng, tipo) {
+  origen = { lat, lng }; $('orgSel').value = tipo || 'punto';
+  renderMapa(); map.flyTo([lat, lng], 15);
+}
+function pedirOrigen() { placingOrigen = true; $('orgSel').value = 'base'; origen = null; toast('No se pudo usar el GPS: haz clic en el mapa donde estás'); }
+const gps = () => new Promise((ok, ko) => {
+  if (!navigator.geolocation) return ko(new Error('sin gps'));
+  navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude }), ko, { enableHighAccuracy: true, timeout: 10000 });
+});
+$('orgSel').onchange = async () => {
+  const v = $('orgSel').value;
+  if (v === 'base') { origen = null; renderMapa(); return; }
+  if (v === 'gps') {
+    busyOn('Obteniendo tu ubicación…');
+    try { const p = await gps(); setOrigen(p.lat, p.lng, 'gps'); } catch (e) { pedirOrigen(); } finally { busyOff(); }
+  }
+};
+
+if (TOKEN) abrir().catch(() => { if (!$('lbox').innerHTML) mostrarLogin('No se pudo continuar. Ingresa de nuevo.'); }); else mostrarLogin();
+</script></body></html>
